@@ -1,6 +1,12 @@
 # 足迹页面
 
-`/footprints` 是独立的地球页面，展示跨年合并的区域足迹，不公开位置对应的年份。页面支持拖动、缩放、区域点选、全景复位和明暗主题；年份按钮只切换记录点总数和里程，不筛选地图，不生成路线或回放。
+`/footprints` 是独立的地球页面，展示跨年合并的区域足迹，不公开位置对应的年份。页面支持拖动、缩放、区域点选、全景复位和明暗主题；底部可在「国家图鉴」与「年度里程」之间切换。年份按钮只切换记录点总数和里程，不筛选地图，不生成路线或回放。
+
+## 国家图鉴
+
+到访国家由 `src/data/footprints.ts` 中的 `visitedCountries` 手动维护，不随 CSV 自动判定，转机或高空误定位可自行排除。每项包含 ISO 两位代码 `code`、展示名 `name`、所属大洲 `continent`、相机目标 `center` 与 `zoom`；`mapNames` 用于匹配 `countries-50m.json` 中的原始 `name`（不修改轮廓文件的命名），省略时取 `name`。`中国大陆` 映射 `中华人民共和国`；`中国香港`、`中国澳门`、`中国台湾`（映射原始数据中的 `中华民国`）作为地区单独列出。
+
+底部按六大洲展示 `已到访 / 总数` 和可换行的半重叠圆形旗帜头像。统计采用 ISO 3166-1「国家和地区」口径（共 249 个：亚洲 50、欧洲 52、非洲 60、北美洲 42、南美洲 16、大洋洲 28，另含南极洲 1）。圆形国旗来自 `@iconify-json/circle-flags`，构建时内联为 SVG，不请求外部服务。地球默认不高亮国家；悬停或键盘聚焦国旗时调用地球接口点亮对应国家，移开或失焦即恢复；点击只移动相机到该国，不保留高亮。地图点选足迹时，弹窗显示对应国旗、国名与强度。
 
 ## 数据导入
 
@@ -71,12 +77,16 @@ pnpm footprints:import /path/to/backUpData-all.csv --from-year 2023 --exclude /p
 
 ## 页面实现
 
+- `src/data/footprints.ts`：手动维护的到访国家清单与大洲统计口径。
 - `src/lib/footprints.ts`：年度汇总与跨年强度数据类型、运行时校验。
-- `src/lib/footprints-map.ts`：MapLibre 地球、图层、年度统计切换和地图操作。
+- `src/lib/footprints-map.ts`：页面协调层，加载数据、切换年度统计与底部视图。
+- `src/lib/footprints-globe.ts`：MapLibre 地球封装，暴露 `highlightCountry(code | null)`、`flyToCountry(code)`、`resetView()` 接口。
+- `src/lib/country-matrix.ts`：将国家图鉴的悬停、聚焦与点击事件接到地球接口。
 - `src/lib/footprints-basemap.ts`：VersaTiles 矢量细节、中文地名、按需地形与远程服务回退。
 - `src/lib/globe-rotation.ts`：全景闲置时的自动旋转、交互暂停和生命周期清理。
 - `src/pages/footprints.astro`、`src/styles/footprints.css`：页面和响应式布局。
 - `scripts/import-footprints.ts`：本地 CSV 加工。
+- `scripts/build-countries.ts`：离线调用 Mapshaper 生成简化国家轮廓。
 
 数据一次加载。空间数据在本地跨年合并、分级并按网格编号排序，浏览器只创建一份不含年份的 GeoJSON 点源。年份按钮只更新汇总数字，不修改图层、点集、相机或选中的位置。大量点使用单个原生 circle 图层，点大小只由等级和缩放决定，不创建逐点 DOM，也不叠加模糊辉光。弹窗只显示足迹强度，不显示精确记录数；概览显示所选年份或全部年份的距离与记录点总数，年份条高度按年度距离计算。区域显示的是粗化后的覆盖位置。
 
@@ -104,11 +114,17 @@ MapLibre 的模块 Worker 通过 Vite `?worker&url` 显式打包，避免在开�
 
 ## 地理资源
 
-`public/maps/countries-50m.json` 来自 Natural Earth v5.1.2 的 1:50,000,000 国家轮廓，仅保留中文名称、几何信息和数字 ID，坐标取三位小数。这里的“50m”是制图比例尺名称，不是 50 米定位精度。轮廓经 Mapshaper 的默认 weighted Visvalingam 算法简化，参数为 `-simplify 15% keep-shapes`，输出使用 `format=geojson precision=0.001` 并移除多余空白；共享边界统一处理，保留 242 个国家和地区及其名称、ID，部分微小岛屿被省略。当前文件约 304 KB，gzip 约 109 KB，仅用于首屏和故障兜底，不降低在线底图与山体精度。简化离线完成，不引入运行时依赖。
+`public/maps/countries-50m.json` 来自 Natural Earth v5.1.2 的 1:50,000,000 国家轮廓，仅保留中文名称、几何信息和数字 ID，坐标取三位小数。这里的“50m”是制图比例尺名称，不是 50 米定位精度。下载原始 GeoJSON 后运行：
+
+```sh
+pnpm countries:build /path/to/ne_50m_admin_0_countries.geojson
+```
+
+脚本调用 `pnpx mapshaper` 按 `-simplify 20% keep-shapes` 做拓扑简化（保留共享国界），输出为单行 GeoJSON（`precision=0.001`）并补充数字 ID。242 个要素的 `name` 保持原始 `NAME_ZH` 不变，展示名映射由 `src/data/footprints.ts` 的 `mapNames` 维护。当前文件约 377 KB，gzip 约 135 KB，用于首屏、故障兜底和国家悬停高亮；MapLibre 的 `countries` 源设置 `tolerance: 0`，避免二次简化。不引入运行时依赖。
 
 - [原始 GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson)
 - [Natural Earth 公有领域声明](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/LICENSE.md)
-- MapLibre GL JS：BSD-3-Clause；h3-js：Apache-2.0；csv-parse：MIT。
+- MapLibre GL JS：BSD-3-Clause；h3-js：Apache-2.0；csv-parse：MIT；圆形国旗（HatScripts/circle-flags，经 `@iconify-json/circle-flags` 打包）：MIT。
 
 本地轮廓用于首屏与服务故障时的概览。在线底图采用 VersaTiles 的 Shortbread 矢量数据，展示国界、省级边界、地名和水系；不承诺完整市县边界。高程为 VersaTiles 分发的 Mapterhorn 数据，以 Terrarium 编码的 512 像素 WebP 瓦片提供，最高原生缩放 12。页面按原生瓦片尺寸与缩放范围加载，保留放大后的山体细节。来源署名按实际显示的图层出现在页面底部。
 

@@ -24,13 +24,13 @@ Obsidian Markdown
 | `/` | `src/pages/index.astro` | 首页 |
 | `/about` | `src/pages/about.astro` | 关于页 |
 | `/gallery` | `src/pages/gallery.astro` | 照片墙与照片查看器 |
-| `/footprints` | `src/pages/footprints.astro` | 全历史足迹地球与年度汇总 |
+| `/footprints` | `src/pages/footprints.astro` | 全历史足迹地球、国家图鉴与年度汇总 |
 | `/notes` | `src/pages/notes/index.astro` | 按更新时间排序的笔记列表 |
 | `/notes/[...id]` | `src/pages/notes/[...id].astro` | 笔记正文、封面、日期和目录 |
 
 `src/layouts/Layout.astro` 提供页面元信息、主题初始化和整体布局。`NotesLayout.astro` 增加笔记目录、大纲及移动端抽屉。
 
-`Layout.astro` 的 `immersive` 选项为足迹页提供全宽布局，保留全站导航、字体与设计 token，省略页脚。该选项不定义独立主题。足迹地图按需加载 MapLibre，空间数据在本地跨年聚合为 r7 并分级封顶，不公开位置对应的年份；年份按钮只切换记录点总数与里程。`footprints-basemap.ts` 在本地地球可用后增加 VersaTiles 的矢量底图与按需地形，远程服务不可用时保留本地轮廓；导入、地理资源和发布说明见 [footprints.md](footprints.md)。
+`Layout.astro` 的 `immersive` 选项为足迹页提供全宽布局，保留全站导航、字体与设计 token，省略页脚。该选项不定义独立主题。足迹地图按需加载 MapLibre，空间数据在本地跨年聚合为 r7 并分级封顶，不公开位置对应的年份；年份按钮只切换记录点总数与里程。`footprints-globe.ts` 封装地球并暴露国家高亮与相机移动接口，`country-matrix.ts` 将手动维护的国家图鉴（`src/data/footprints.ts`）与该接口解耦连接。`footprints-basemap.ts` 在本地地球可用后增加 VersaTiles 的矢量底图与按需地形，远程服务不可用时保留本地轮廓；导入、地理资源和发布说明见 [footprints.md](footprints.md)。
 
 ## 客户端交互
 
