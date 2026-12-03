@@ -1,7 +1,6 @@
 ---
-import Drawer from "@/components/layouts/Drawer.astro";
+import MobileNav from "@/components/layouts/MobileNav.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
-import { Icon } from "astro-icon/components";
 const { class: className = "" } = Astro.props;
 
 const menus = [
@@ -38,33 +37,7 @@ const menus = [
       </ul>
     </div>
 
-    <Drawer
-      id="mobile-menu"
-      label="导航菜单"
-      triggerLabel="打开菜单"
-      side="right"
-      class="sm:hidden"
-      triggerClass="btn btn-ghost btn-icon size-10"
-    >
-      <Icon slot="trigger" name="mdi:menu" class="size-6" />
-      <nav aria-label="移动端导航">
-        <ul class="space-y-2">
-          {
-            menus.map((menu) => (
-              <li>
-                <a
-                  href={menu.href}
-                  data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
-                  class="btn btn-ghost w-full"
-                >
-                  {menu.name}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </Drawer>
+    <MobileNav id="mobile-menu" label="导航菜单" triggerLabel="打开菜单" menus={menus} class="sm:hidden" />
   </nav>
 </header>
 

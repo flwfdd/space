@@ -1,0 +1,187 @@
+---
+import { Icon } from "astro-icon/components";
+
+export interface Props {
+  id: string;
+  label: string;
+  triggerLabel: string;
+  menus: { name: string; href: string }[];
+  class?: string;
+}
+
+const { id, label, triggerLabel, menus, class: className = "" } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<div class={className}>
+  <button
+    type="button"
+    id={`${id}-trigger`}
+    class="btn btn-ghost btn-icon size-10"
+    aria-label={triggerLabel}
+    aria-controls={id}
+    aria-haspopup="dialog"
+    aria-expanded="false"
+  >
+    <Icon name="mdi:menu" class="size-6" />
+  </button>
+
+  <dialog id={id} data-mobile-nav aria-label={label}>
+    <button type="button" class="mobile-nav-close btn btn-ghost btn-icon size-10" data-mobile-nav-close aria-label={`关闭${label}`}>
+      <Icon name="mdi:close" class="size-6" />
+    </button>
+    <nav class="mobile-nav-list" aria-label="移动端导航">
+      {menus.map((menu, index) => (
+        <a
+          href={menu.href}
+          data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
+          class="mobile-nav-link"
+          style={`--i: ${index}`}
+          aria-current={menu.href !== "/" && pathname.startsWith(menu.href) ? "page" : undefined}
+        >
+          {menu.name}
+        </a>
+      ))}
+    </nav>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLDialogElement>("dialog[data-mobile-nav]").forEach((dialog) => {
+    const trigger = document.getElementById(`${dialog.id}-trigger`);
+    const desktop = matchMedia("(min-width: 640px)");
+    let previousOverflow = "";
+    let closing = false;
+
+    function openMenu() {
+      if (dialog.open) return;
+      previousOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = "hidden";
+      dialog.showModal();
+      trigger?.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+      if (!dialog.open || closing) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        dialog.close();
+        return;
+      }
+      closing = true;
+      dialog.setAttribute("data-closing", "");
+      Promise.allSettled(dialog.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {
+        dialog.close();
+        dialog.removeAttribute("data-closing");
+        closing = false;
+      });
+    }
+
+    trigger?.addEventListener("click", openMenu);
+    dialog.querySelector("[data-mobile-nav-close]")?.addEventListener("click", closeMenu);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeMenu();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeMenu();
+    });
+    dialog.addEventListener("close", () => {
+      document.documentElement.style.overflow = previousOverflow;
+      trigger?.setAttribute("aria-expanded", "false");
+    });
+    desktop.addEventListener("change", () => {
+      if (desktop.matches && dialog.open) dialog.close();
+    });
+  });
+</script>
+
+<style>
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  dialog::backdrop {
+    background: transparent;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    transition: background-color 180ms ease-in, backdrop-filter 180ms ease-in;
+  }
+
+  dialog[open]:not([data-closing])::backdrop {
+    background: color-mix(in srgb, var(--color-surface) 38%, transparent);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    transition: background-color 240ms ease-out, backdrop-filter 240ms ease-out;
+
+    @starting-style {
+      background: transparent;
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  .mobile-nav-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 1.5rem;
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .mobile-nav-link {
+    padding: 0.45rem 1.5rem;
+    border-radius: 0.85rem;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 110ms ease-in, transform 110ms ease-in, color 100ms ease-out, background-color 100ms ease-out;
+  }
+
+  dialog[open]:not([data-closing]) .mobile-nav-link {
+    opacity: 1;
+    transform: none;
+    transition: opacity 260ms ease-out calc(60ms + var(--i) * 40ms),
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(60ms + var(--i) * 40ms),
+      color 100ms ease-out, background-color 100ms ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  .mobile-nav-link[aria-current="page"] { color: var(--color-primary); }
+  .mobile-nav-link:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-primary); }
+  .mobile-nav-link:active { transform: scale(0.96); }
+  .mobile-nav-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog, dialog::backdrop, .mobile-nav-link { transition: none !important; transform: none !important; }
+  }
+</style>

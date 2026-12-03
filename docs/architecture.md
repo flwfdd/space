@@ -36,7 +36,8 @@ Obsidian Markdown
 
 项目不设置全局 hydration 框架，交互使用原生浏览器能力：
 
-- `Drawer.astro`：使用 `<dialog>` 实现菜单、目录和大纲抽屉，统一处理 Escape、遮罩、焦点、关闭按钮和背景滚动。`showHeader={false}` 隐藏标题栏和分隔线，关闭按钮悬浮在右上角。
+- `MobileNav.astro`：Header 移动端导航，使用全屏 `<dialog>` 配合 `::backdrop` 磨砂玻璃层（38% 底色 + `blur(20px) saturate(1.4)`，退出时文字先淡出、玻璃再平滑退晕以避免闪帧），菜单文字在屏幕中央依次上浮浮现并标出当前页，支持点击空白处、Esc、右上角关闭按钮、背景滚动锁定和桌面尺寸自动关闭。
+- `Drawer.astro`：笔记目录与大纲的侧边 `<dialog>` 抽屉，统一处理 Escape、遮罩、焦点、关闭按钮和背景滚动。`showHeader={false}` 隐藏标题栏和分隔线，关闭按钮悬浮在右上角。
 - `NoteTree.astro`：递归渲染目录树，使用 `<details>` 展开文件夹，不需要目录脚本。
 - `Time.astro`：输出语义化 `<time>`，静态内容按 `Asia/Shanghai` 兜底，随后由浏览器按客户端时区更新。
 - `ThemeToggle.astro`：处理 system、light、dark 三种状态；未存储偏好时视为 system。
