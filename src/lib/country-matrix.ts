@@ -1,25 +1,27 @@
-import { visitedCountries } from "@/data/footprints";
+import { getCountryByCode } from "@/data/footprints";
 import type { FootprintsGlobe } from "./footprints-globe";
 
-const countriesByCode = new Map(visitedCountries.map((country) => [country.code, country]));
-
-/** Wire the server-rendered continent dot matrix to the globe's public interface. */
+/** Wire the server-rendered continent flag stacks to the globe's public interface. */
 export function attachCountryMatrix(root: HTMLElement, globe: FootprintsGlobe, signal: AbortSignal): void {
   const dots = [...root.querySelectorAll<HTMLButtonElement>("[data-country-dot]")];
-  const readout = root.querySelector<HTMLElement>("[data-country-readout]")!;
-  const defaultReadout = readout.textContent ?? "";
+  const count = root.querySelector<HTMLElement>("[data-country-count]")!;
+  const label = root.querySelector<HTMLElement>("[data-country-label]")!;
+  const defaultCount = count.textContent ?? "";
+  const defaultLabel = label.textContent ?? "";
 
   for (const dot of dots) {
     const code = dot.dataset.countryDot!;
-    const country = countriesByCode.get(code);
+    const country = getCountryByCode(code);
     if (!country) continue;
     const preview = () => {
       globe.highlightCountry(code);
-      readout.textContent = `${country.name} · ${country.continent}`;
+      count.textContent = country.name;
+      label.textContent = country.continent;
     };
     const restore = () => {
       globe.highlightCountry(null);
-      readout.textContent = defaultReadout;
+      count.textContent = defaultCount;
+      label.textContent = defaultLabel;
     };
     dot.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "mouse") preview();

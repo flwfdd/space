@@ -2,8 +2,7 @@ import { isFootprintData } from "./footprints";
 import { mountFootprintsGlobe } from "./footprints-globe";
 import { attachCountryMatrix } from "./country-matrix";
 
-const number = new Intl.NumberFormat("en");
-const distance = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const distance = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 
 export async function mountFootprints(): Promise<void> {
   const root = document.querySelector<HTMLElement>("[data-footprints]");
@@ -12,8 +11,6 @@ export async function mountFootprints(): Promise<void> {
   const find = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
   const abort = new AbortController();
   const status = find("status");
-  const controls = root.querySelectorAll<HTMLButtonElement>("[data-map-action]");
-  controls.forEach((button) => { button.disabled = true; });
 
   const showStatus = (message: string) => {
     status.hidden = false;
@@ -22,17 +19,6 @@ export async function mountFootprints(): Promise<void> {
     find("retry").hidden = false;
   };
   find("retry").addEventListener("click", () => location.reload(), { signal: abort.signal });
-
-  const viewTabs = [...root.querySelectorAll<HTMLButtonElement>("[data-view]")];
-  for (const tab of viewTabs) {
-    tab.addEventListener("click", () => {
-      const view = tab.dataset.view;
-      for (const item of viewTabs) item.setAttribute("aria-pressed", String(item === tab));
-      find("countries-panel").hidden = view !== "countries";
-      find("years-panel").hidden = view !== "years";
-      find("country-readout").hidden = view !== "countries";
-    }, { signal: abort.signal });
-  }
 
   addEventListener("pagehide", (event) => {
     if (!event.persisted) abort.abort();
@@ -45,40 +31,32 @@ export async function mountFootprints(): Promise<void> {
     if (!isFootprintData(data)) throw new Error("足迹数据暂时无法读取");
 
     const years = [...data.years].sort((a, b) => a.year - b.year);
-    const entries = [{ year: 0, records: years.reduce((sum, entry) => sum + entry.records, 0),
-      distanceMeters: years.reduce((sum, entry) => sum + entry.distanceMeters, 0) }, ...years];
-    const range = `${years[0].year} — ${years.at(-1)!.year}`;
-    const highestDistance = Math.max(1, ...years.map(({ distanceMeters }) => distanceMeters));
-    const buttons: HTMLButtonElement[] = [];
+    const totalMeters = years.reduce((sum, entry) => sum + entry.distanceMeters, 0);
+    const highest = Math.max(1, ...years.map((entry) => entry.distanceMeters));
+    find("distance").textContent = distance.format(totalMeters / 1000);
 
-    const chooseStats = (year: number) => {
-      const entry = entries.find((entry) => entry.year === year)!;
-      for (const button of buttons) button.setAttribute("aria-pressed", String(Number(button.dataset.year) === year));
-      find("distance").textContent = distance.format(entry.distanceMeters / 1000);
-      find("distance-label").textContent = year ? "年度距离 · km" : "总距离 · km";
-      find("records").textContent = number.format(entry.records);
-      find("records-label").textContent = year ? "年度记录点" : "总记录点";
-      find("period").textContent = year ? `${year} / YEARLY TOTALS` : `${range} / ALL YEARS`;
-      find("year-label").textContent = year ? `${year} 年统计` : "累计统计";
-    };
-
-    for (const { year, distanceMeters } of entries) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn btn-ghost";
-      button.dataset.year = String(year);
-      button.setAttribute("aria-label", year ? `查看 ${year} 年统计` : "查看累计统计");
-      const bar = document.createElement("span");
-      bar.className = "footprints-year-bar";
-      bar.style.setProperty("--activity", String(year ? Math.max(0.08, Math.sqrt(distanceMeters / highestDistance)) : 1));
-      const label = document.createElement("span");
-      label.textContent = year ? String(year) : "全部";
-      button.append(bar, label);
-      button.addEventListener("click", () => chooseStats(year), { signal: abort.signal });
-      buttons.push(button);
+    const caption = document.createElement("figcaption");
+    caption.textContent = "年度里程 · km";
+    const rows = document.createElement("div");
+    rows.className = "footprints-chart-bars";
+    for (const [index, { year, distanceMeters }] of years.entries()) {
+      const row = document.createElement("div");
+      row.className = "footprints-chart-row";
+      const label = document.createElement("small");
+      label.textContent = String(year);
+      const track = document.createElement("span");
+      track.className = "footprints-chart-track";
+      const bar = document.createElement("i");
+      bar.style.setProperty("--bar", String(Math.max(0.06, distanceMeters / highest)));
+      bar.style.setProperty("--tone", String(0.4 + 0.6 * (years.length > 1 ? index / (years.length - 1) : 1)));
+      bar.style.setProperty("--delay", `${index * 70}ms`);
+      track.append(bar);
+      const value = document.createElement("strong");
+      value.textContent = distance.format(distanceMeters / 1000);
+      row.append(label, track, value);
+      rows.append(row);
     }
-    find("years").replaceChildren(...buttons);
-    chooseStats(0);
+    find("years").replaceChildren(caption, rows);
 
     const globe = mountFootprintsGlobe(root, {
       data,

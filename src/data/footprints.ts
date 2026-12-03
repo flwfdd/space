@@ -29,7 +29,6 @@ export const visitedCountries: VisitedCountry[] = [
   { code: "CN", name: "中国大陆", mapNames: ["中华人民共和国"], continent: "亚洲", center: [105, 35.5], zoom: 2.5 },
   { code: "HK", name: "中国香港", mapNames: ["香港"], continent: "亚洲", center: [114.15, 22.32], zoom: 7.8 },
   { code: "MO", name: "中国澳门", mapNames: ["澳门"], continent: "亚洲", center: [113.55, 22.19], zoom: 8.2 },
-  { code: "TW", name: "中国台湾", mapNames: ["中华民国"], continent: "亚洲", center: [120.97, 23.65], zoom: 5.5 },
   { code: "GB", name: "英国", continent: "欧洲", center: [-2.2, 53.8], zoom: 4.0 },
   { code: "JP", name: "日本", continent: "亚洲", center: [138, 38], zoom: 3.7 },
   { code: "US", name: "美国", continent: "北美洲", center: [-98, 38.5], zoom: 2.7 },
@@ -50,3 +49,14 @@ export const visitedCountries: VisitedCountry[] = [
   { code: "IE", name: "爱尔兰", continent: "欧洲", center: [-8.1, 53.3], zoom: 5.4 },
   { code: "AE", name: "阿联酋", mapNames: ["阿拉伯联合酋长国"], continent: "亚洲", center: [54.2, 24.1], zoom: 5.4 },
 ];
+
+const byCode = new Map<string, VisitedCountry>();
+const byMapName = new Map<string, VisitedCountry>();
+for (const country of visitedCountries) {
+  byCode.set(country.code, country);
+  for (const name of countryMapNames(country)) byMapName.set(name, country);
+}
+
+export const allCountryMapNames = [...byMapName.keys()];
+export const getCountryByCode = (code: string) => byCode.get(code);
+export const getCountryByMapName = (name: string) => byMapName.get(name);

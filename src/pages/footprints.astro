@@ -1,109 +1,77 @@
 ---
 import { Icon } from "astro-icon/components";
 import Layout from "@/layouts/Layout.astro";
-import { CONTINENTS, WORLD_COUNTRY_TOTAL, visitedCountries } from "@/data/footprints";
+import { CONTINENTS, visitedCountries } from "@/data/footprints";
 import { FOOTPRINT_LEVEL_COUNT } from "@/lib/footprints";
 import "@/styles/footprints.css";
 
-const worldPercent = ((visitedCountries.length / WORLD_COUNTRY_TOTAL) * 100).toFixed(1);
+const visitedContinents = CONTINENTS.map((continent) => ({
+  ...continent,
+  countries: visitedCountries.filter((country) => country.continent === continent.name),
+})).filter((continent) => continent.countries.length > 0);
 ---
 
 <Layout title="足迹 · flwfdd'space" description="一些走过的地方，留在这颗小小的地球上。" immersive>
-  <section class="footprints" data-footprints aria-label="足迹地图与年度统计">
-    <div class="footprints-map" data-map></div>
-
+  <section class="footprints" data-footprints aria-label="足迹地图">
     <header class="footprints-intro">
-      <p class="footprints-eyebrow">FOOTPRINTS</p>
-      <h1>走过的<br />地方<span>。</span></h1>
-      <p class="footprints-lede">把时间留给路途，<br />把足迹留在这里。</p>
-      <div class="footprints-stats" aria-live="polite" aria-atomic="true">
-        <div><strong data-distance>—</strong><span data-distance-label>总距离 · km</span><small>按定位记录累计</small></div>
-        <div><strong data-records>—</strong><span data-records-label>总记录点</span></div>
-        <div><strong>{visitedCountries.length}</strong><span>国家和地区</span><small>探索世界 {worldPercent}%</small></div>
+      <h1>足迹<span>。</span></h1>
+      <div class="footprints-stats">
+        <div aria-live="polite" aria-atomic="true">
+          <strong data-distance>—</strong>
+          <span data-distance-label>总里程 · km</span>
+        </div>
+        <div>
+          <strong data-country-count>{visitedCountries.length}</strong>
+          <span data-country-label>国家和地区</span>
+        </div>
       </div>
-      <p class="footprints-period" data-period>正在展开这份地图</p>
     </header>
 
-    <div class="footprints-status" data-status role="status">
-      <span class="footprints-loading" aria-hidden="true"></span>
-      <p data-status-message>正在点亮足迹</p>
-      <button type="button" class="btn" data-retry hidden>重新加载</button>
-    </div>
-
-    <aside class="footprints-selection" data-selection hidden aria-label="所选区域">
-      <button type="button" data-close-selection class="btn btn-ghost btn-icon footprints-icon" aria-label="取消区域选择">
-        <Icon name="mdi:close" />
-      </button>
-      <span class="footprints-eyebrow">FOOTPRINT</span>
-      <h2><span class="footprints-flag" data-selection-flag aria-hidden="true"></span><span data-selection-title>所选区域</span></h2>
-      <p>足迹强度 <strong data-selection-level></strong> / {FOOTPRINT_LEVEL_COUNT}</p>
-    </aside>
-
-    <div class="footprints-controls" aria-label="地图控制">
-      <button type="button" data-map-action="home" class="btn btn-ghost btn-icon footprints-icon" aria-label="回到地球全景" title="回到地球全景"><Icon name="mdi:earth" /></button>
-      <span></span>
-      <button type="button" data-map-action="in" class="btn btn-ghost btn-icon footprints-icon" aria-label="放大地图" title="放大"><Icon name="mdi:plus" /></button>
-      <button type="button" data-map-action="out" class="btn btn-ghost btn-icon footprints-icon" aria-label="缩小地图" title="缩小"><Icon name="mdi:minus" /></button>
+    <div class="footprints-stage">
+      <div class="footprints-map" data-map></div>
+      <div class="footprints-status" data-status role="status">
+        <span class="footprints-loading" aria-hidden="true"></span>
+        <p data-status-message>正在点亮足迹</p>
+        <button type="button" class="btn" data-retry hidden>重新加载</button>
+      </div>
+      <aside class="footprints-selection" data-selection hidden aria-label="所选区域">
+        <button type="button" data-close-selection class="btn btn-ghost btn-icon footprints-icon" aria-label="关闭">
+          <Icon name="mdi:close" />
+        </button>
+        <h2><span class="footprints-flag" data-selection-flag aria-hidden="true"></span><span data-selection-title>所选区域</span></h2>
+        <div class="footprints-level" data-selection-level>
+          {Array.from({ length: FOOTPRINT_LEVEL_COUNT }).map(() => <i />)}
+        </div>
+      </aside>
     </div>
 
     <footer class="footprints-bottom">
-      <div class="footprints-bottom-head">
-        <div class="footprints-view-tabs" role="group" aria-label="切换底部信息">
-          <button type="button" class="btn btn-ghost" data-view="countries" aria-pressed="true">国家图鉴</button>
-          <button type="button" class="btn btn-ghost" data-view="years" aria-pressed="false">年度里程</button>
-        </div>
-        <span class="footprints-matrix-readout" data-country-readout aria-live="polite">
-          {visitedCountries.length} / {WORLD_COUNTRY_TOTAL} 个国家和地区 · 悬停点亮 · 点击飞往
-        </span>
-      </div>
-
-      <div class="footprints-matrix" data-countries-panel role="group" aria-label="各洲到访国家">
-        {CONTINENTS.map((continent) => {
-          const countries = visitedCountries.filter((country) => country.continent === continent.name);
-          return (
-            <div class="footprints-continent" data-visited={countries.length > 0 || undefined}>
-              <div class="footprints-continent-label">
-                <span>{continent.name}</span>
-                <b>{countries.length}<span>/{continent.total}</span></b>
-              </div>
-              {countries.length > 0 && (
-                <div class="footprints-flag-stack">
-                  {countries.map((country) => (
-                    <button
-                      type="button"
-                      class="footprints-flag-avatar"
-                      data-country-dot={country.code}
-                      aria-label={`飞往${country.name}`}
-                      title={country.name}
-                    >
-                      <Icon name={`circle-flags:${country.code.toLowerCase()}`} />
-                    </button>
-                  ))}
-                </div>
-              )}
+      <div class="footprints-matrix" role="group" aria-label="各洲到访国家和地区">
+        {visitedContinents.map((continent) => (
+          <div class="footprints-continent">
+            <div class="footprints-continent-label">
+              <span>{continent.name}</span>
+              <b>{continent.countries.length}<span>/{continent.total}</span></b>
             </div>
-          );
-        })}
+            <div class="footprints-flag-stack">
+              {continent.countries.map((country) => (
+                <button
+                  type="button"
+                  class="footprints-flag-avatar"
+                  data-country-dot={country.code}
+                  aria-label={`飞往${country.name}`}
+                >
+                  <Icon name={`circle-flags:${country.code.toLowerCase()}`} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
-
-      <div class="footprints-years-panel" data-years-panel hidden>
-        <div class="footprints-timeline-heading">
-          <div><span class="footprints-eyebrow">YEARLY TOTALS</span><span data-year-label>累计统计</span></div>
-        </div>
-        <div class="footprints-years" role="group" aria-label="选择统计年份" data-years></div>
-      </div>
-
-      <div class="footprints-colophon">
-        <span><i></i> 地图展示全部足迹</span>
-        <span class="footprints-credits">
-          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>
-          <a data-basemap-credit href="https://versatiles.org/" target="_blank" rel="noopener noreferrer">VersaTiles</a>
-          <a data-basemap-credit href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
-          <a data-terrain-credit href="https://mapterhorn.com/attribution" target="_blank" rel="noopener noreferrer">© Mapterhorn</a>
-        </span>
-      </div>
+      <figure class="footprints-chart" data-years aria-label="年度里程"></figure>
     </footer>
-    <noscript><p class="footprints-noscript">启用 JavaScript 后，可以旋转地球并查看足迹与年度统计。</p></noscript>
+
+    <noscript><p class="footprints-noscript">启用 JavaScript 后，可以旋转地球并查看足迹与年度里程。</p></noscript>
     {visitedCountries.map((country) => (
       <template data-flag={country.code}><Icon name={`circle-flags:${country.code.toLowerCase()}`} /></template>
     ))}

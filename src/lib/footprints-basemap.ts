@@ -8,14 +8,14 @@ export const MAP_GLYPHS = `${HOST}/assets/glyphs/{fontstack}/{range}.pbf`;
 
 interface Colors { land: string; ocean: string; border: string; text: string; terrainHighlight: string }
 
-function layers(colors: Colors, ready: boolean): LayerSpecification[] {
+function layers(colors: Colors, ready: boolean, landReady = ready): LayerSpecification[] {
   const opacity = ready ? 1 : 0;
   const name: ExpressionSpecification = ["coalesce", ["get", "name_zh-Hans"], ["get", "name_zh"], ["get", "name"], ["get", "name_en"]];
   const text = { "text-field": name, "text-font": ["noto_sans_regular"], "text-padding": 10, "text-max-width": 9 };
   const labelPaint = { "text-color": colors.text, "text-halo-color": colors.land,
     "text-halo-width": 1.3, "text-halo-blur": 0.5, "text-opacity": opacity * 0.75 };
   return [
-    { id: "detail-land", type: "background", paint: { "background-color": colors.land, "background-opacity": opacity } },
+    { id: "detail-land", type: "background", paint: { "background-color": colors.land, "background-opacity": landReady ? 1 : 0 } },
     { id: "detail-ocean", type: "fill", source: SOURCE, "source-layer": "ocean",
       paint: { "fill-color": colors.ocean, "fill-opacity": opacity } },
     { id: "detail-water", type: "fill", source: SOURCE, "source-layer": "water_polygons", minzoom: 4,
@@ -41,8 +41,9 @@ function layers(colors: Colors, ready: boolean): LayerSpecification[] {
 }
 
 /** Enhance the already usable local globe; remote failures reveal that same globe. */
-export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors, signal: AbortSignal): () => void {
+export function attachBasemap(map: Map, palette: () => Colors, signal: AbortSignal): () => void {
   let ready = false;
+  let landReady = false;
   let failed = false;
   let terrainAdded = false;
   let deadline = 0;
@@ -53,7 +54,7 @@ export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors
   const updateTheme = () => {
     if (failed) return;
     const colors = palette();
-    for (const layer of layers(colors, ready)) {
+    for (const layer of layers(colors, ready, landReady)) {
       if (!map.getLayer(layer.id)) continue;
       for (const [property, value] of Object.entries(layer.paint ?? {})) {
         map.setPaintProperty(layer.id, property as Parameters<Map["setPaintProperty"]>[1], value);
@@ -64,7 +65,6 @@ export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors
     }
   };
   const hideTerrain = () => {
-    delete root.dataset.terrain;
     if (map.getLayer("detail-hillshade")) map.setLayoutProperty("detail-hillshade", "visibility", "none");
   };
   const fallback = () => {
@@ -72,7 +72,6 @@ export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors
     failed = true;
     clearTimeout(deadline);
     clearTimeout(outage);
-    root.dataset.basemap = "fallback";
     for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
     hideTerrain();
   };
@@ -89,10 +88,7 @@ export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors
   };
   const onData = (event: MapEventType["sourcedata"]) => {
     if (failed || !event.tile) return;
-    if (event.sourceId === ELEVATION) {
-      root.dataset.terrain = "ready";
-      return;
-    }
+    if (event.sourceId === ELEVATION) return;
     if (event.sourceId === SOURCE) {
       failures = 0;
       clearTimeout(outage);
@@ -102,9 +98,15 @@ export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors
     if (event.sourceId === SOURCE && !ready) {
       ready = true;
       clearTimeout(deadline);
-      root.dataset.basemap = "ready";
       updateTheme();
       ensureTerrain();
+      // Paint the ocean fill before revealing the tile-free white background,
+      // otherwise the whole globe flashes white until the ocean layer draws.
+      map.once("idle", () => {
+        if (failed || signal.aborted) return;
+        landReady = true;
+        updateTheme();
+      });
     }
   };
   const onError = (event: MapEventType["error"]) => {
@@ -126,7 +128,6 @@ export function attachBasemap(map: Map, root: HTMLElement, palette: () => Colors
     map.off("zoom", ensureTerrain);
   }, { once: true });
 
-  root.dataset.basemap = "loading";
   deadline = window.setTimeout(fallback, 12_000);
   map.addSource(SOURCE, { type: "vector", tiles: [`${HOST}/tiles/osm-vector/{z}/{x}/{y}`], maxzoom: 14 });
   for (const layer of layers(palette(), false)) map.addLayer(layer, "grid");

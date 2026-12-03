@@ -13,7 +13,7 @@ const menus = [
 ];
 ---
 
-<header class={`w-full p-6 ${className}`}>
+<header class={`site-header w-full px-6 pt-3 pb-5 ${className}`}>
   <nav class="max-w-6xl mx-auto flex items-center justify-between" aria-label="主导航">
     <div class="flex items-center space-x-2">
       <ThemeToggle />
@@ -67,3 +67,21 @@ const menus = [
     </Drawer>
   </nav>
 </header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-surface) 82%, transparent) 0%,
+      color-mix(in srgb, var(--color-surface) 55%, transparent) 70%,
+      transparent 100%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+  }
+</style>

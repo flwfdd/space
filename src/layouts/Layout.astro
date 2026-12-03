@@ -40,13 +40,14 @@ const {
     <main class:list={["flex-1 w-full", !immersive && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"]}>
       <slot />
     </main>
-    {!immersive && <Footer />}
+    <Footer />
   </body>
 </html>
 
 <style>
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
   }
 
   body {

@@ -13,7 +13,7 @@ interface RotationOptions {
 }
 
 /** Ease back to the overview while gradually resuming rotation. */
-export function attachGlobeRotation(map: GlobeMap, { signal, home, canRotate, onResume }: RotationOptions): void {
+export function attachGlobeRotation(map: GlobeMap, { signal, home, canRotate, onResume }: RotationOptions): { resume(): void } {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const pointers = new Set<number>();
   let frame = 0;
@@ -100,4 +100,5 @@ export function attachGlobeRotation(map: GlobeMap, { signal, home, canRotate, on
     map.off("webglcontextrestored", onContextRestored);
   }, { once: true });
   resume(1_500);
+  return { resume: () => resume(1_500) };
 }
