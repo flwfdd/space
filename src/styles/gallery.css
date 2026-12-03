@@ -566,6 +566,11 @@
   gap: 0.35rem;
 }
 
+.gallery-original-button { position: relative; overflow: hidden; }
+.gallery-original-button > svg,
+.gallery-original-button > .gallery-action-label,
+.gallery-original-status { position: relative; z-index: 1; }
+
 .gallery-original-button,
 .gallery-viewer-source {
   display: flex;
@@ -628,11 +633,23 @@
   cursor: progress;
 }
 
-.gallery-original progress {
+.gallery-original-button > progress {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   inline-size: 100%;
-  block-size: 0.2rem;
-  accent-color: var(--color-cyan-300);
+  block-size: 100%;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
 }
+.gallery-original-button > progress::-webkit-progress-bar { background: transparent; }
+.gallery-original-button > progress::-webkit-progress-value {
+  background: rgb(0 171 214 / 24%);
+  transition: inline-size 120ms linear;
+}
+.gallery-original-button > progress::-moz-progress-bar { background: rgb(0 171 214 / 24%); }
 
 @media (min-width: 640px) {
   .gallery-grid {

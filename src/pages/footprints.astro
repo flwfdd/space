@@ -2,7 +2,6 @@
 import { Icon } from "astro-icon/components";
 import Layout from "@/layouts/Layout.astro";
 import { CONTINENTS, visitedCountries } from "@/data/footprints";
-import { FOOTPRINT_LEVEL_COUNT } from "@/lib/footprints";
 import "@/styles/footprints.css";
 
 const visitedContinents = CONTINENTS.map((continent) => ({
@@ -34,15 +33,13 @@ const visitedContinents = CONTINENTS.map((continent) => ({
         <p data-status-message>正在点亮足迹</p>
         <button type="button" class="btn" data-retry hidden>重新加载</button>
       </div>
-      <aside class="footprints-selection" data-selection hidden aria-label="所选区域">
-        <button type="button" data-close-selection class="btn btn-ghost btn-icon footprints-icon" aria-label="关闭">
-          <Icon name="mdi:close" />
-        </button>
-        <h2><span class="footprints-flag" data-selection-flag aria-hidden="true"></span><span data-selection-title>所选区域</span></h2>
-        <div class="footprints-level" data-selection-level>
-          {Array.from({ length: FOOTPRINT_LEVEL_COUNT }).map(() => <i />)}
-        </div>
-      </aside>
+      <div class="footprints-photo-card" data-photo-card hidden>
+        <button type="button" class="footprints-photo-close" data-photo-close aria-label="关闭">×</button>
+        <a class="footprints-photo-link" data-photo-link>
+          <strong data-photo-title></strong>
+          <span data-photo-hint>查看照片</span>
+        </a>
+      </div>
     </div>
 
     <footer class="footprints-bottom">
@@ -72,9 +69,6 @@ const visitedContinents = CONTINENTS.map((continent) => ({
     </footer>
 
     <noscript><p class="footprints-noscript">启用 JavaScript 后，可以旋转地球并查看足迹与年度里程。</p></noscript>
-    {visitedCountries.map((country) => (
-      <template data-flag={country.code}><Icon name={`circle-flags:${country.code.toLowerCase()}`} /></template>
-    ))}
   </section>
 </Layout>
 

@@ -104,18 +104,47 @@
 .footprints-chart-track { height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
 .footprints-chart-track > i { display: block; width: calc(var(--bar) * 100%); height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--color-primary) calc(var(--tone) * 100%), transparent); transform-origin: left; animation: footprint-bar-in 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both; }
 
-.footprints-icon { width: 2.25rem; height: 2.25rem; }
-.footprints-icon > svg { width: 1.15rem; height: 1.15rem; }
-
-.footprints-selection { position: absolute; z-index: 3; right: 1rem; bottom: 1rem; min-width: 180px; padding: 1rem 1.15rem; border-radius: 0.75rem; background: color-mix(in srgb, var(--color-surface-raised) 82%, transparent); backdrop-filter: blur(16px); animation: footprint-reveal 200ms ease-out both; }
-.footprints-selection > button { position: absolute; right: 0.25rem; top: 0.25rem; width: 2rem; height: 2rem; min-height: 2rem; }
-.footprints-selection h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding-right: 1.25rem; font-size: 1.05rem; font-weight: 600; }
-.footprints-flag { display: inline-flex; flex: none; width: 1.25rem; height: 1.25rem; overflow: hidden; border-radius: 50%; }
-.footprints-flag:empty { display: none; }
-.footprints-flag > svg { display: block; width: 100%; height: 100%; }
-.footprints-level { display: flex; gap: 4px; margin-top: 0.65rem; }
-.footprints-level > i { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
-.footprints-level > i[data-on] { background: var(--color-accent); }
+.footprints-photo-card {
+  position: absolute;
+  z-index: 3;
+  max-width: 15rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--color-surface-raised) 86%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgb(0 22 28 / 10%);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  opacity: 0.62;
+  transform: translate(-50%, calc(-100% - 14px));
+  pointer-events: auto;
+  transition: opacity 160ms ease-out, background-color 120ms ease-out;
+}
+.footprints-photo-card:is(:hover, :focus-within) { opacity: 1; background: var(--color-surface-raised); }
+.footprints-photo-link { display: flex; flex-direction: column; gap: 0.15rem; padding-inline-end: 1.1rem; color: inherit; text-decoration: none; }
+.footprints-photo-link > strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.footprints-photo-link > span { color: var(--color-text-muted); font-size: 0.68rem; transition: color 120ms ease-out; }
+.footprints-photo-card:hover .footprints-photo-link > span { color: var(--color-text); }
+.footprints-photo-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.footprints-photo-close {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.footprints-photo-close:hover { color: var(--color-text); }
 
 .footprints-status { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; text-align: center; color: var(--color-text-muted); font-family: var(--font-sans); font-size: 0.8rem; pointer-events: none; }
 .footprints-status .btn { margin-top: 0.75rem; pointer-events: auto; }
@@ -124,12 +153,10 @@
 .footprints [hidden] { display: none !important; }
 .footprints-noscript { position: absolute; left: 45%; top: 40%; max-width: 250px; font-size: 0.8rem; }
 @keyframes footprint-spin { to { transform: rotate(360deg); } }
-@keyframes footprint-reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @keyframes footprint-bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 899px) {
   .footprints-flag-stack { max-width: 6.5rem; }
-  .footprints-selection { top: 5.25rem; bottom: auto; left: var(--footprints-gutter); right: var(--footprints-gutter); min-width: 0; }
 }
 
 @media (min-width: 560px) and (max-width: 899px) {

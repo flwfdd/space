@@ -2,35 +2,37 @@ import { galleryPhotos } from "@/data/gallery";
 import { launchImageViewer } from "@/lib/image-viewer-launch";
 
 export function initGallery(): void {
-  document.querySelectorAll<HTMLAnchorElement>("[data-gallery-trigger]").forEach((trigger) => {
-    if (trigger.dataset.galleryBound) return;
+  const triggers = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-gallery-trigger]"));
+
+  const openPhoto = async (index: number) => {
+    const trigger = triggers[index];
+    if (!Number.isInteger(index) || !trigger) return;
+    try {
+      await launchImageViewer(trigger, async () => {
+        const { openGalleryLightbox } = await import("@/lib/gallery-lightbox");
+        await openGalleryLightbox(galleryPhotos, index, trigger);
+      });
+    } catch (error) {
+      console.error("Gallery 预览加载失败", error);
+      window.location.assign(trigger.href);
+    }
+  };
+
+  for (const trigger of triggers) {
+    if (trigger.dataset.galleryBound) continue;
     trigger.dataset.galleryBound = "true";
-
-    trigger.addEventListener("click", async (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-
-      const index = Number(trigger.dataset.galleryIndex);
-      if (!Number.isInteger(index) || index < 0 || index >= galleryPhotos.length) return;
-
+    trigger.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      try {
-        await launchImageViewer(trigger, async () => {
-          const { openGalleryLightbox } = await import("@/lib/gallery-lightbox");
-          await openGalleryLightbox(galleryPhotos, index, trigger);
-        });
-      } catch (error) {
-        console.error("Gallery 预览加载失败", error);
-        window.location.assign(trigger.href);
-      }
+      void openPhoto(Number(trigger.dataset.galleryIndex));
     });
-  });
+  }
+
+  const requested = new URLSearchParams(location.search).get("photo");
+  if (!requested) return;
+  const index = galleryPhotos.findIndex((photo) => photo.filename === requested || photo.filename.startsWith(`${requested}?`));
+  if (index >= 0) {
+    triggers[index]?.scrollIntoView({ block: "nearest" });
+    void openPhoto(index);
+  }
 }

@@ -5,7 +5,6 @@ import { createImageViewer, prefersReducedMotion, VIEWER_EASING } from "@/lib/im
 import { getGalleryImageUrl, getGalleryOriginalUrl, type GalleryPhoto } from "@/lib/gallery";
 import { formatFileSize, renderCaption, renderInfo, type GalleryOriginalControls } from "@/lib/gallery-info";
 
-const INFO_GAP = 24;
 const DESKTOP_QUERY = "(min-width: 800px) and (orientation: landscape)";
 const INFO_ICON = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.5v5M12 7.5h.01"/></svg>';
 
@@ -72,15 +71,16 @@ export async function openGalleryLightbox(
     dataSource: slides,
     thumbSelector: ".gallery-item-media",
     bgOpacity: 1,
+    // Keep zero outer padding so at least one image dimension always reaches the stage edge.
     paddingFn: () => {
       const desktop = desktopLayout.matches;
       const infoWidth = panel?.getBoundingClientRect().width
         ?? 22 * parseFloat(getComputedStyle(document.documentElement).fontSize);
       return {
-        top: desktop ? 24 : 64,
-        right: desktop && infoVisible ? infoWidth + INFO_GAP : desktop ? 24 : 16,
-        bottom: desktop ? 32 : 24,
-        left: desktop ? 24 : 16,
+        top: 0,
+        right: desktop && infoVisible ? infoWidth : 0,
+        bottom: 0,
+        left: 0,
       };
     },
     preload: [1, 1],

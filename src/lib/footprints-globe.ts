@@ -1,9 +1,9 @@
-import { Map as GlobeMap, setWorkerCount, setWorkerUrl, type CircleLayerSpecification, type ExpressionSpecification, type SkySpecification, type StyleSpecification } from "maplibre-gl";
+import { Map as GlobeMap, setWorkerCount, setWorkerUrl, type CircleLayerSpecification, type ExpressionSpecification, type GeoJSONSource, type SkySpecification, type StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type * as GeoJSON from "geojson";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { allCountryMapNames, getCountryByCode, getCountryByMapName } from "@/data/footprints";
-import { FOOTPRINT_LEVEL_COUNT, type FootprintData } from "./footprints";
+import { FOOTPRINT_LEVEL_COUNT, parseFootprintsLocationTarget, type FootprintData } from "./footprints";
 import { attachGlobeRotation } from "./globe-rotation";
 import { attachFootprintPulses } from "./footprints-pulses";
 import { attachBasemap, MAP_GLYPHS } from "./footprints-basemap";
@@ -72,7 +72,6 @@ function matchNames(names: string[]): ExpressionSpecification {
 /** Resting values (pulse = 0) always match the original static dots: accent color, 0.7 opacity, base radius. */
 function footprintPaint(colors: ReturnType<typeof palette>): NonNullable<CircleLayerSpecification["paint"]> {
   const pulse: ExpressionSpecification = ["coalesce", ["feature-state", "pulse"], 0];
-  const selected: ExpressionSpecification = ["boolean", ["feature-state", "selected"], false];
   const weight: ExpressionSpecification = ["/", ["-", ["get", "level"], 1], FOOTPRINT_LEVEL_COUNT - 1];
   // "zoom" must stay the direct input of the top-level interpolate in MapLibre.
   const stopRadius = (base: number, growth: number): ExpressionSpecification =>
@@ -86,9 +85,9 @@ function footprintPaint(colors: ReturnType<typeof palette>): NonNullable<CircleL
       8, stopRadius(1.6, 2.6),
       9, stopRadius(2.2, 4.4)],
     "circle-opacity": ["+", 0.7, ["*", pulse, 0.3]],
-    "circle-stroke-color": ["case", selected, colors.halo, colors.pulseGlow],
-    "circle-stroke-width": ["case", selected, 2, ["*", pulse, colors.pulseStroke]],
-    "circle-stroke-opacity": ["case", selected, 0.95, ["*", pulse, colors.pulseStrokeAlpha]],
+    "circle-stroke-color": colors.pulseGlow,
+    "circle-stroke-width": ["*", pulse, colors.pulseStroke],
+    "circle-stroke-opacity": ["*", pulse, colors.pulseStrokeAlpha],
   };
 }
 
@@ -105,6 +104,7 @@ function mapStyle(root: HTMLElement, data: GeoJSON.FeatureCollection, countryNam
       countries: { type: "geojson", data: "/maps/countries-50m.json", tolerance: 0, maxzoom: 8 },
       grid: { type: "geojson", data: graticule() },
       footprints: { type: "geojson", data, maxzoom: 9 },
+      "photo-pin": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     },
     layers: [
       { id: "ocean", type: "background", paint: { "background-color": colors.ocean } },
@@ -125,6 +125,19 @@ function mapStyle(root: HTMLElement, data: GeoJSON.FeatureCollection, countryNam
           "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.8, 6, 1.2],
           "line-opacity": ["case", ["boolean", ["feature-state", "active"], false], 0.9, 0] } },
       { id: "footprints", type: "circle", source: "footprints", paint: footprintPaint(colors) },
+      ...["photo-pin-ripple-a", "photo-pin-ripple-b"].map((id): CircleLayerSpecification => ({
+        id, type: "circle", source: "photo-pin", paint: {
+          "circle-opacity": 0, "circle-stroke-color": colors.primary, "circle-stroke-width": 1.5,
+          "circle-radius": 14, "circle-stroke-opacity": id.endsWith("-a") ? 0.25 : 0,
+          // Bypass the global 240ms paint transition so rAF updates never interpolate a shrink on loop reset.
+          "circle-radius-transition": { duration: 0 },
+          "circle-stroke-opacity-transition": { duration: 0 },
+          "circle-stroke-width-transition": { duration: 0 },
+        },
+      })),
+      { id: "photo-pin-dot", type: "circle", source: "photo-pin", paint: {
+        "circle-color": colors.primary, "circle-radius": 4.5,
+      } },
     ],
   };
 }
@@ -153,8 +166,8 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     return Math.log2((Math.min(freeWidth, freeHeight) * 0.88) / 163);
   };
   const status = find("status");
-  const selection = find("selection");
-  let selectedId: number | string | undefined;
+  const photoCard = find("photo-card");
+  const photoLink = find<HTMLAnchorElement>("photo-link");
   let updateBasemapTheme: (() => void) | undefined;
   let inView = true;
 
@@ -208,19 +221,58 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
       applyHighlight(target);
     })
     .catch(() => {});
-  const clearPointSelection = () => {
-    if (selectedId !== undefined) map.setFeatureState({ source: "footprints", id: selectedId }, { selected: false });
-    selectedId = undefined;
-    selection.hidden = true;
+  let pinCenter: [number, number] | null = null;
+  let pinReturnUrl: string | undefined;
+  let pinFrame = 0;
+
+  const positionPhotoCard = () => {
+    if (!pinCenter || photoCard.hidden) return;
+    const point = map.project(pinCenter);
+    photoCard.style.left = `${point.x}px`;
+    photoCard.style.top = `${point.y}px`;
   };
-  const clearSelection = () => {
-    clearPointSelection();
-    applyHighlight(null);
+  const animatePin = (now: number) => {
+    pinFrame = 0;
+    if (!pinCenter || signal.aborted || !inView || document.hidden) return;
+    if (!reducedMotion.matches && map.getLayer("photo-pin-ripple-a")) {
+      for (const [id, offset] of [["photo-pin-ripple-a", 0], ["photo-pin-ripple-b", 1100]] as const) {
+        const t = ((now + offset) % 2200) / 2200;
+        // Continuous non-linear outward spread; the ring thins and fades while its twin is already growing.
+        map.setPaintProperty(id, "circle-radius", 4 + (t ** 0.8) * 24);
+        map.setPaintProperty(id, "circle-stroke-width", 0.3 + (1 - t) * 2);
+        map.setPaintProperty(id, "circle-stroke-opacity", (1 - t) ** 1.6 * 0.75);
+      }
+    }
+    pinFrame = requestAnimationFrame(animatePin);
+  };
+  const showPhotoPin = (center: [number, number] | null, label?: string, returnUrl?: string) => {
+    pinCenter = center;
+    pinReturnUrl = returnUrl;
+    cancelAnimationFrame(pinFrame);
+    const features: GeoJSON.Feature<GeoJSON.Point>[] = center
+      ? [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: center } }]
+      : [];
+    map.getSource<GeoJSONSource>("photo-pin")?.setData({ type: "FeatureCollection", features });
+    if (!center) {
+      photoCard.hidden = true;
+      return;
+    }
+    find("photo-title").textContent = label || "拍摄地";
+    find("photo-hint").hidden = !returnUrl;
+    if (returnUrl) photoLink.href = returnUrl;
+    else photoLink.removeAttribute("href");
+    photoCard.hidden = false;
+    positionPhotoCard();
+    pinFrame = requestAnimationFrame(animatePin);
+  };
+  const isNearPin = (point: { x: number; y: number }) => {
+    if (!pinCenter) return false;
+    const projected = map.project(pinCenter);
+    return Math.hypot(point.x - projected.x, point.y - projected.y) <= 14;
   };
   const flyToCountry: FootprintsGlobe["flyToCountry"] = (code) => {
     const country = getCountryByCode(code);
     if (!country) return;
-    clearPointSelection();
     map.easeTo({ center: country.center, zoom: country.zoom, bearing: 0, pitch: 0,
       duration: reducedMotion.matches ? 0 : 950, easing: ease });
   };
@@ -231,6 +283,7 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
   wideScreen.addEventListener("change", adjustViewport, { signal });
 
   let restartPulses: (() => void) | undefined;
+  let triggerPulse: ((originId: number) => void) | undefined;
   let resumeRotation: (() => void) | undefined;
   const motionActive = () => status.hidden === true && inView;
   const visibilityObserver = new IntersectionObserver(([entry]) => {
@@ -238,6 +291,7 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     if (inView) {
       resumeRotation?.();
       restartPulses?.();
+      if (pinCenter && !pinFrame) pinFrame = requestAnimationFrame(animatePin);
     } else {
       restartPulses?.();
     }
@@ -251,10 +305,27 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     map.once("render", () => { root.dataset.ready = "true"; });
     ({ resume: resumeRotation } = attachGlobeRotation(map, { signal,
       home: () => ({ latitude: HOME[1], zoom: homeZoom(), bearing: HOME_BEARING }),
-      canRotate: motionActive, onResume: clearSelection }));
-    ({ restart: restartPulses } = attachFootprintPulses(map, data.points, { signal, canRun: motionActive }));
+      canRotate: motionActive, onResume: () => applyHighlight(null) }));
+    ({ restart: restartPulses, trigger: triggerPulse } = attachFootprintPulses(map, data.points, { signal, canRun: motionActive }));
     if (new URLSearchParams(location.search).get("basemap") !== "local") {
       updateBasemapTheme = attachBasemap(map, () => palette(root), signal);
+    }
+
+    const target = parseFootprintsLocationTarget(location.search);
+    if (target) {
+      let nearest: { id: number; lng: number; lat: number; level: number; dist: number } | undefined;
+      const cosLat = Math.cos(target.center[1] * Math.PI / 180);
+      for (const [id, [lng, lat, level]] of data.points.entries()) {
+        const dist = Math.hypot((lng - target.center[0]) * cosLat, lat - target.center[1]) * 111.32;
+        if (!nearest || dist < nearest.dist) nearest = { id, lng, lat, level, dist };
+      }
+      const match = nearest && nearest.dist <= 2 ? nearest : undefined;
+      map.once("moveend", () => {
+        showPhotoPin(target.center, target.label, target.returnUrl);
+        if (match) triggerPulse?.(match.id);
+      });
+      map.easeTo({ center: target.center, zoom: target.zoom, bearing: 0, pitch: 0,
+        duration: reducedMotion.matches ? 0 : 1400, easing: ease });
     }
   });
   map.on("error", (event) => {
@@ -267,35 +338,31 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
   map.on("webglcontextlost", () => onError("地图显示已暂停，正在等待恢复"));
   map.on("webglcontextrestored", () => { status.hidden = true; });
   map.on("zoom", () => { root.dataset.exploring = String(map.getZoom() > 2.8); });
-  map.on("mousemove", "footprints", () => { map.getCanvas().style.cursor = "pointer"; });
-  map.on("mouseleave", "footprints", () => { map.getCanvas().style.cursor = ""; });
+  map.on("move", positionPhotoCard);
+  map.on("mousemove", (event) => {
+    const overPin = isNearPin(event.point);
+    const overPoint = !overPin && map.queryRenderedFeatures(event.point, { layers: ["footprints"] }).length > 0;
+    map.getCanvas().style.cursor = overPin || overPoint ? "pointer" : "";
+  });
+  find("photo-close").addEventListener("click", (event) => {
+    event.stopPropagation();
+    showPhotoPin(null);
+  }, { signal });
   map.on("click", (event) => {
     if (!root.dataset.ready) return;
-    const { x, y } = event.point;
-    const point = map.queryRenderedFeatures([[x - 8, y - 8], [x + 8, y + 8]], { layers: ["footprints"] })[0];
-    clearSelection();
-    if (!point || point.geometry.type !== "Point") return;
-    const [longitude, latitude] = point.geometry.coordinates;
-    const countryFeature = map.queryRenderedFeatures(map.project([longitude, latitude]), { layers: ["countries"] })[0];
-    const countryName = String(countryFeature?.properties.name ?? "");
-    const visited = getCountryByMapName(countryName);
-    const flagTemplate = visited
-      ? root.querySelector<HTMLTemplateElement>(`template[data-flag="${visited.code}"]`)
-      : null;
-    find("selection-flag").replaceChildren(flagTemplate ? flagTemplate.content.cloneNode(true) : "");
-    selectedId = point.id;
-    if (selectedId !== undefined) map.setFeatureState({ source: "footprints", id: selectedId }, { selected: true });
-    find("selection-title").textContent = visited?.name || countryName || "所选区域";
-    const level = Number(point.properties.level);
-    for (const [index, dot] of [...find("selection-level").children].entries()) {
-      dot.toggleAttribute("data-on", index < level);
+    if (isNearPin(event.point)) {
+      if (pinReturnUrl) location.assign(pinReturnUrl);
+      return;
     }
-    selection.hidden = false;
-    map.easeTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), 4),
+    const point = map.queryRenderedFeatures(event.point, { layers: ["footprints"] })[0];
+    if (!point || point.geometry.type !== "Point") return;
+    // Normal footprint clicks only zoom in without a selection ring or popup card.
+    map.easeTo({ center: point.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 4),
       duration: reducedMotion.matches ? 0 : 700, easing: ease });
   });
-
-  find("close-selection").addEventListener("click", clearSelection, { signal });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && pinCenter && !pinFrame) pinFrame = requestAnimationFrame(animatePin);
+  }, { signal });
 
   const themeObserver = new MutationObserver(() => {
     const colors = palette(root);
@@ -309,12 +376,16 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     for (const [property, value] of Object.entries(footprintPaint(colors))) {
       map.setPaintProperty("footprints", property as Parameters<GlobeMap["setPaintProperty"]>[1], value);
     }
+    map.setPaintProperty("photo-pin-ripple-a", "circle-stroke-color", colors.primary);
+    map.setPaintProperty("photo-pin-ripple-b", "circle-stroke-color", colors.primary);
+    map.setPaintProperty("photo-pin-dot", "circle-color", colors.primary);
     map.setSky(skyStyle(colors));
     updateBasemapTheme?.();
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   signal.addEventListener("abort", () => {
+    cancelAnimationFrame(pinFrame);
     themeObserver.disconnect();
     map.remove();
   }, { once: true });

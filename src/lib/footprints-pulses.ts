@@ -204,6 +204,11 @@ export function attachFootprintPulses(map: GlobeMap, points: FootprintPoint[], {
   map.on("webglcontextrestored", () => { contextLost = false; start(); });
   signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
 
+  const trigger = (originId: number) => {
+    if (signal.aborted || !canRun() || reducedMotion.matches || contextLost) return;
+    pulses.push(burst(originId, performance.now()));
+  };
+
   start();
-  return { restart: start };
+  return { restart: start, trigger };
 }

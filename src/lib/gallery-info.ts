@@ -1,4 +1,5 @@
 import { formatDate, formatUtcOffset } from "@/lib/date";
+import { getFootprintsLocationUrl } from "@/lib/footprints";
 import { getGalleryShareUrl, type GalleryPhoto } from "@/lib/gallery";
 import { isExternalHref, parseInlineMarkdown } from "@/lib/inline-markdown";
 
@@ -220,14 +221,26 @@ export function renderInfo(
   status.className = "gallery-original-status";
   status.setAttribute("role", "status");
 
-  originalButton.append(createMetaIcon("download"), originalLabel, status);
+  originalButton.append(createMetaIcon("download"), originalLabel, status, progress);
   originalButton.addEventListener("click", () => onLoadOriginal(photo, {
     button: originalButton,
     label: originalLabel,
     progress,
     status,
   }));
-  original.append(originalButton, progress);
+  original.append(originalButton);
+  actions.append(original);
+
+  if (photo.location?.latitude != null && photo.location.longitude != null) {
+    const footprints = document.createElement("a");
+    footprints.className = "gallery-viewer-action gallery-viewer-source";
+    footprints.href = getFootprintsLocationUrl(photo.location.longitude, photo.location.latitude, photo.title, photo.filename);
+    const footprintsLabel = document.createElement("span");
+    footprintsLabel.className = "gallery-action-label";
+    footprintsLabel.textContent = "在足迹中查看";
+    footprints.append(createMetaIcon("location"), footprintsLabel);
+    actions.append(footprints);
+  }
 
   const source = document.createElement("a");
   source.className = "gallery-viewer-action gallery-viewer-source";
@@ -241,7 +254,7 @@ export function renderInfo(
     ? "查看图片来源" : "在 ZenGallery 中查看";
 
   source.append(createMetaIcon("link"), sourceLabel);
-  actions.append(original, source);
+  actions.append(source);
   panel.append(actions);
 }
 
