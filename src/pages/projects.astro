@@ -1,7 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { featuredProjects, projectGroups, type Project } from "@/data/projects";
-import { fetchGitHubStars, formatStarCount, getGitHubTarget } from "@/lib/project-stars";
+import { fetchGitHubStars, formatStarCount, getGitHubTargets } from "@/lib/project-stars";
 import { Icon } from "astro-icon/components";
 import "@/styles/projects.css";
 
@@ -12,8 +12,16 @@ function linkProps(href: string) {
 }
 
 function getStars(project: Project) {
-  const target = getGitHubTarget(project);
-  return target === undefined ? undefined : stars.get(target.slug);
+  let total = 0;
+  let found = false;
+  for (const target of getGitHubTargets(project)) {
+    const count = stars.get(target.key);
+    if (count !== undefined) {
+      total += count;
+      found = true;
+    }
+  }
+  return found ? total : undefined;
 }
 ---
 
@@ -27,9 +35,10 @@ function getStars(project: Project) {
       {
         featuredProjects.map((project, index) => {
           const starCount = getStars(project);
-          const github = getGitHubTarget(project);
+          const githubUrl = Array.isArray(project.github) ? project.github[0] : project.github;
+          const isOrg = githubUrl !== undefined && getGitHubTargets({ ...project, github: githubUrl })[0]?.kind === "owner";
           return (
-            <article class="project-feature">
+            <article class="project-feature hover-pop">
               <div class="project-stage">
                 {project.image ? (
                   <img
@@ -65,12 +74,12 @@ function getStars(project: Project) {
 
               <p class="project-feature-description">{project.description}</p>
 
-              {(project.github || project.links?.length) && (
+              {(githubUrl || project.links?.length) && (
                 <footer class="project-feature-actions">
-                  {project.github && (
-                    <a href={project.github} class="btn btn-ghost" {...linkProps(project.github)}>
+                  {githubUrl && (
+                    <a href={githubUrl} class="btn btn-ghost" {...linkProps(githubUrl)}>
                       <Icon name="mdi:github" aria-hidden="true" />
-                      <span>{github?.kind === "owner" ? "开源组织" : "源码"}</span>
+                      <span>{isOrg ? "开源组织" : "源码"}</span>
                     </a>
                   )}
                   {project.links?.map((link) => (
@@ -99,7 +108,7 @@ function getStars(project: Project) {
               {group.projects.map((project) => {
                 const starCount = getStars(project);
                 return (
-                  <li class="project-shelf-item">
+                  <li class="project-shelf-item hover-pop">
                     <span class="project-shelf-icon" aria-hidden="true">
                       <Icon name={project.icon} />
                     </span>

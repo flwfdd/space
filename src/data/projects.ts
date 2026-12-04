@@ -18,7 +18,7 @@ export interface Project {
   href: string;
   icon: string;
   period?: string;
-  github?: string;
+  github?: string | string[];
   links?: ProjectLink[];
 }
 
@@ -66,7 +66,7 @@ export const featuredProjects: FeaturedProject[] = [
     name: "MergeMusic",
     description: "聚合网易云、QQ、bilibili的音乐播放下载平台。",
     href: "http://mergemusic.cn",
-    github: "https://github.com/flwfdd/MergeMusic",
+    github: ["https://github.com/flwfdd/MergeMusic", "https://github.com/flwfdd/MergeMusicDesktop"],
     links: [{ label: "桌面版", href: "https://desktop.mergemusic.cn/", icon: "mdi:monitor" }],
     icon: "mdi:music-note-outline",
     period: "2020 – 至今",
