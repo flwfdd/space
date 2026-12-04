@@ -1,29 +1,45 @@
 ---
 import MobileNav from "@/components/layouts/MobileNav.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
-import { siteMenus } from "@/data/navigation";
+import { getSiteMenus } from "@/data/navigation";
+import { getLocale, localePath, stripLocalePrefix } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import { Icon } from "astro-icon/components";
-const { class: className = "" } = Astro.props;
-const pathname = Astro.url.pathname;
+
+export interface Props {
+  class?: string;
+  switchHref: string;
+}
+
+const { class: className = "", switchHref } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
+const targetMessages = getUi(lang === "en" ? "zh-CN" : "en");
+const targetLocale = lang === "en" ? "zh-CN" : "en";
+const menus = getSiteMenus(lang);
+const basePath = stripLocalePrefix(Astro.url.pathname);
+
+function labelEm(text: string): string {
+  let width = 0;
+  for (const char of text) width += /[\u2e80-\u9fff\uff00-\uffef]/.test(char) ? 1 : 0.56;
+  return String(Math.ceil(width * 100) / 100);
+}
 ---
 
 <header class={`site-header w-full px-6 py-3 ${className}`}>
-  <nav class="max-w-6xl mx-auto flex items-center justify-between" aria-label="主导航">
-    <div class="flex items-center space-x-2">
-      <ThemeToggle />
-      <a href="/" class="text-2xl font-bold">flwfdd'Space</a>
-    </div>
+  <nav class="max-w-6xl mx-auto flex items-center justify-between gap-4" aria-label={messages.nav.main}>
+    <a href={localePath(lang, "/")} class="text-2xl font-bold shrink-0">flwfdd'Space</a>
 
-    <div class="hidden md:flex items-center space-x-2">
+    <div class="hidden md:flex items-center">
       <ul class="flex">
         {
-          siteMenus.map((menu) => (
-            <li class="nav-item px-0.5" style={`--chars: ${menu.name.length}`}>
+          menus.map((menu) => (
+            <li class="nav-item px-0.5" style={`--chars: ${labelEm(menu.name)}`}>
               <a
                 href={menu.href}
-                data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
+                data-astro-prefetch={menu.key === "footprints" ? "false" : undefined}
                 class="nav-link btn btn-ghost"
-                aria-current={menu.href !== "/" && pathname.startsWith(menu.href) ? "page" : undefined}
+                aria-current={menu.key !== "blog" && (menu.href === "/" ? basePath === "/" : basePath.startsWith(`/${menu.key}`)) ? "page" : undefined}
               >
                 <span class="nav-icon">
                   <Icon name={menu.icon} class="size-5" aria-hidden="true" />
@@ -36,9 +52,41 @@ const pathname = Astro.url.pathname;
           ))
         }
       </ul>
+
+      <div class="flex items-center space-x-1 ml-3">
+        <a
+          href={switchHref}
+          hreflang={targetLocale}
+          class="lang-switch btn btn-ghost btn-icon size-10"
+          aria-label={targetMessages.languageSwitch}
+          title={targetMessages.languageSwitch}
+          data-astro-reload
+        >
+          {lang === "en" ? "中" : "EN"}
+        </a>
+        <ThemeToggle />
+      </div>
     </div>
 
-    <MobileNav id="mobile-menu" label="导航菜单" triggerLabel="打开菜单" menus={siteMenus} class="md:hidden" />
+    <div class="flex items-center space-x-1 md:hidden">
+      <a
+        href={switchHref}
+        hreflang={targetLocale}
+        class="lang-switch btn btn-ghost btn-icon size-10"
+        aria-label={targetMessages.languageSwitch}
+        title={targetMessages.languageSwitch}
+        data-astro-reload
+      >
+        {lang === "en" ? "中" : "EN"}
+      </a>
+      <ThemeToggle />
+      <MobileNav
+        id="mobile-menu"
+        label={messages.nav.menu}
+        triggerLabel={messages.nav.openMenu}
+        menus={menus}
+      />
+    </div>
   </nav>
 </header>
 
@@ -50,6 +98,13 @@ const pathname = Astro.url.pathname;
     background: color-mix(in srgb, var(--color-surface) 55%, transparent);
     backdrop-filter: blur(16px) saturate(1.2);
     -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .lang-switch {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 
   .nav-link {

@@ -13,8 +13,16 @@
 </div>
 
 <script>
+  import { getClientUi } from "@/i18n/ui";
   import { COPY_ICON } from "@/lib/copy-icon";
   import { initMediaPreview } from "@/lib/media-preview";
+
+  const messages = getClientUi().markdown;
+
+  function setLabel(button: HTMLElement, label: string) {
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
 
   function addCopyButtons(selector: string, className: string, label: string) {
     document.querySelectorAll<HTMLElement>(selector).forEach((target) => {
@@ -23,8 +31,8 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "code-copy";
-      button.setAttribute("aria-label", label);
-      button.title = label;
+      button.dataset.defaultLabel = label;
+      setLabel(button, label);
       button.innerHTML = COPY_ICON;
 
       const block = document.createElement("div");
@@ -34,8 +42,18 @@
     });
   }
 
-  addCopyButtons(".katex-display", "math-block", "复制公式");
-  addCopyButtons("pre.mermaid", "mermaid-block", "复制 Mermaid");
+  document.querySelectorAll<HTMLButtonElement>(".code-block .code-copy").forEach((button) => {
+    button.dataset.defaultLabel = messages.copyCode;
+    setLabel(button, messages.copyCode);
+  });
+  document.querySelectorAll<HTMLButtonElement>(".code-wrap").forEach((button) => setLabel(button, messages.toggleWrap));
+  document.querySelectorAll<HTMLButtonElement>(".code-line-number-toggle").forEach((button) => {
+    const visible = button.closest(".code-block")?.classList.contains("has-line-numbers") ?? false;
+    setLabel(button, visible ? messages.hideLineNumbers : messages.showLineNumbers);
+  });
+
+  addCopyButtons(".katex-display", "math-block", messages.copyMath);
+  addCopyButtons("pre.mermaid", "mermaid-block", messages.copyMermaid);
   initMediaPreview();
 
   document.querySelectorAll<HTMLButtonElement>(".code-line-number-toggle").forEach((button) => {
@@ -43,10 +61,8 @@
       const block = button.closest(".code-block");
       if (!block) return;
       const visible = block.classList.toggle("has-line-numbers");
-      const label = visible ? "隐藏行号" : "显示行号";
       button.setAttribute("aria-pressed", String(visible));
-      button.setAttribute("aria-label", label);
-      button.title = label;
+      setLabel(button, visible ? messages.hideLineNumbers : messages.showLineNumbers);
     });
   });
 
@@ -60,13 +76,12 @@
   });
 
   document.querySelectorAll<HTMLButtonElement>(".code-copy").forEach((button) => {
-    const label = button.getAttribute("aria-label") ?? "复制";
+    const label = button.dataset.defaultLabel ?? messages.copy;
     let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
     const reset = () => {
       delete button.dataset.copied;
-      button.setAttribute("aria-label", label);
-      button.title = label;
+      setLabel(button, label);
     };
 
     button.addEventListener("click", async () => {
@@ -80,16 +95,14 @@
       try {
         await navigator.clipboard.writeText(text);
       } catch {
-        button.setAttribute("aria-label", "复制失败");
-        button.title = "复制失败";
+        setLabel(button, messages.copyFailed);
         clearTimeout(resetTimer);
         resetTimer = setTimeout(reset, 1200);
         return;
       }
 
       button.dataset.copied = "true";
-      button.setAttribute("aria-label", "已复制");
-      button.title = "已复制";
+      setLabel(button, messages.copied);
       clearTimeout(resetTimer);
       resetTimer = setTimeout(reset, 1200);
     });

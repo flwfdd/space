@@ -1,3 +1,4 @@
+import { getClientUi } from "@/i18n/ui";
 import { launchImageViewer } from "@/lib/image-viewer-launch";
 
 const TRIGGER_SELECTOR = ".prose img, .prose pre.mermaid";
@@ -7,8 +8,9 @@ function canPreview(element: HTMLElement): boolean {
 }
 
 function previewLabel(element: HTMLElement): string {
-  if (!(element instanceof HTMLImageElement)) return "放大 Mermaid 图表";
-  return element.alt ? `放大图片：${element.alt}` : "放大图片";
+  const messages = getClientUi().markdown;
+  if (!(element instanceof HTMLImageElement)) return messages.zoomMermaid;
+  return element.alt ? messages.zoomImageAlt(element.alt) : messages.zoomImage;
 }
 
 async function openPreview(trigger: HTMLElement) {
@@ -18,7 +20,7 @@ async function openPreview(trigger: HTMLElement) {
       await openMediaLightbox(trigger);
     });
   } catch (error) {
-    console.error("媒体预览加载失败", error);
+    console.error(getClientUi().markdown.mediaLoadFailed, error);
     if (trigger instanceof HTMLImageElement) {
       window.open(trigger.currentSrc || trigger.src, "_blank", "noopener");
     }

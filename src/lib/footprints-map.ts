@@ -1,13 +1,16 @@
+import { getClientLocale } from "@/i18n";
+import { getClientUi } from "@/i18n/ui";
 import { isFootprintData } from "./footprints";
 import { mountFootprintsGlobe } from "./footprints-globe";
 import { attachCountryMatrix } from "./country-matrix";
-
-const distance = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 
 export async function mountFootprints(): Promise<void> {
   const root = document.querySelector<HTMLElement>("[data-footprints]");
   if (!root || root.dataset.mounted) return;
   root.dataset.mounted = "true";
+  const lang = getClientLocale();
+  const messages = getClientUi().footprints;
+  const distance = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
   const find = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
   const abort = new AbortController();
   const status = find("status");
@@ -26,9 +29,9 @@ export async function mountFootprints(): Promise<void> {
 
   try {
     const response = await fetch("/footprints/annual.json", { signal: abort.signal });
-    if (!response.ok) throw new Error("足迹数据暂未准备好");
+    if (!response.ok) throw new Error(messages.dataNotReady);
     const data: unknown = await response.json();
-    if (!isFootprintData(data)) throw new Error("足迹数据暂时无法读取");
+    if (!isFootprintData(data)) throw new Error(messages.dataUnreadable);
 
     const years = [...data.years].sort((a, b) => a.year - b.year);
     const totalMeters = years.reduce((sum, entry) => sum + entry.distanceMeters, 0);
@@ -36,7 +39,7 @@ export async function mountFootprints(): Promise<void> {
     find("distance").textContent = distance.format(totalMeters / 1000);
 
     const caption = document.createElement("figcaption");
-    caption.textContent = "年度里程 · km";
+    caption.textContent = messages.annualDistance;
     const rows = document.createElement("div");
     rows.className = "footprints-chart-bars";
     for (const [index, { year, distanceMeters }] of years.entries()) {
@@ -66,6 +69,6 @@ export async function mountFootprints(): Promise<void> {
     attachCountryMatrix(root, globe, abort.signal);
   } catch (error) {
     if (abort.signal.aborted) return;
-    showStatus(error instanceof Error && !root.dataset.ready ? "足迹数据暂时无法读取，请稍后重试" : "当前浏览器暂时无法显示地球");
+    showStatus(error instanceof Error && !root.dataset.ready ? messages.dataRetryLater : messages.webglUnsupported);
   }
 }

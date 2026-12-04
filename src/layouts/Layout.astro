@@ -1,18 +1,35 @@
 ---
 import Footer from "@/components/layouts/Footer.astro";
 import Header from "@/components/layouts/Header.astro";
+import { getLocale, localePath, stripLocalePrefix } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import "@/styles/global.css";
 import "katex/dist/katex.min.css";
 
+export interface Props {
+  title?: string;
+  description?: string;
+  immersive?: boolean;
+  alternates?: { zh: string; en: string };
+}
+
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
 const {
-  title = "flwfdd'space",
-  description = "一个记录思考和分享知识的个人空间",
+  title = messages.home.title,
+  description = messages.home.description,
   immersive = false,
 } = Astro.props;
+const basePath = stripLocalePrefix(Astro.url.pathname);
+const alternates = Astro.props.alternates ?? {
+  zh: localePath("zh-CN", basePath),
+  en: localePath("en", basePath),
+};
+const switchHref = lang === "en" ? alternates.zh : alternates.en;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,6 +45,9 @@ const {
     </script>
     <link rel="icon" type="image/svg+xml" href="/saturn.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="alternate" hreflang="zh-CN" href={alternates.zh} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="x-default" href={alternates.zh} />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@100..900&family=Noto+Sans+SC:wght@100..900&family=Noto+Serif+SC:wght@200..900&display=swap" />
@@ -36,7 +56,7 @@ const {
   <body
     class:list={["min-h-screen flex flex-col bg-gray-100 dark:bg-[#00161C] font-serif text-cyan-900 dark:text-cyan-50 transition-colors duration-200", { "layout-immersive": immersive }]}
   >
-    <Header />
+    <Header switchHref={switchHref} />
     <main class:list={["flex-1 w-full", !immersive && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"]}>
       <slot />
     </main>

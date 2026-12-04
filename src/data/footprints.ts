@@ -25,6 +25,14 @@ export function countryMapNames(country: VisitedCountry): string[] {
   return country.mapNames ?? [country.name];
 }
 
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+export function getCountryName(country: VisitedCountry, lang: "zh-CN" | "en"): string {
+  if (lang === "zh-CN") return country.name;
+  if (country.code === "CN") return "Mainland China";
+  return regionNames.of(country.code) ?? country.name;
+}
+
 export const visitedCountries: VisitedCountry[] = [
   { code: "CN", name: "中国大陆", mapNames: ["中华人民共和国"], continent: "亚洲", center: [105, 35.5], zoom: 2.5 },
   { code: "HK", name: "中国香港", mapNames: ["香港"], continent: "亚洲", center: [114.15, 22.32], zoom: 7.8 },

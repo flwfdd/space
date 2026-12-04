@@ -32,6 +32,14 @@ updated: 2025-09-16T18:59:11+08:00
 
 Loader 会补充 `slug`、`permalink` 等字段。项目的 Zod Schema 会保留这些扩展字段。
 
+## 中英双语
+
+- 中文笔记直接放在 `src/data/notes/` 下；英文笔记放在 `src/data/notes/en/` 下。
+- 同一篇中英双语笔记必须使用**相同的相对路径与文件名**（例如 `src/data/notes/设计系统.md` 与 `src/data/notes/en/设计系统.md`），英文版通过 frontmatter 的 `title` 指定英文标题。这样中文版 `/notes/设计系统` 与英文版 `/en/notes/设计系统` 共用同一 slug，切换语言时可直接互跳。
+- `/en/notes` 只展示英文笔记；没有英文版的中文笔记在点击语言切换时会跳转到 `/en/notes`。
+- 英文正文中的页内锚点链接（如 `[links](#typography)`）需对应英文标题生成的锚点。
+- Projects（`src/data/projects.ts`）与 Gallery（`src/data/gallery.ts`）的可翻译字段（如 `title`、`description`、`period`、`tags`、`location.name`）可写成 `{ zh: "中文", en: "English" }`；省略 `en` 或未使用对象时回退原文。界面按钮与标签统一维护在 `src/i18n/ui.ts`。
+
 ## Gallery
 
 Gallery 页面位于 `/gallery`，照片条目维护在 `src/data/gallery.ts`。数组顺序就是页面顺序；每张照片只需要一个 `filename` 作为稳定标识。

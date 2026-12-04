@@ -2,30 +2,29 @@
 import MarkdownContent from "@/components/notes/MarkdownContent.astro";
 import Time from "@/components/Time.astro";
 import NotesLayout from "@/layouts/NotesLayout.astro";
+import { getLocale, localePath } from "@/i18n";
+import { getUi } from "@/i18n/ui";
+import { getNoteAlternates, getNoteSlug, getNoteStaticPaths, type NotePageProps } from "@/lib/notes";
 import { normalizePath } from "@/lib/path-utils";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 
 export async function getStaticPaths() {
-  const notes = await getCollection("notes");
-  return notes
-    .filter((note) => note.data?.publish !== false)
-    .map((note) => ({
-      params: { id: note.id },
-      props: { note },
-    }));
+  return getNoteStaticPaths("zh-CN");
 }
 
-const { note } = Astro.props;
+const { note } = Astro.props as NotePageProps;
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
 const { Content, headings } = await render(note);
+const alternates = await getNoteAlternates(note);
 
 let title = note.data?.title;
-// 判断标题是否是一级标题自动生成的
 if (!title || (headings.length && headings[0].text === title)) {
-  title = note.id.replace(".md", "").split("/").pop() || "";
+  title = getNoteSlug(note).split("/").pop() || "";
 }
-const description = note.data?.description || `${title} - 学习笔记`;
+const description = note.data?.description || `${title} - ${messages.notes.descriptionSuffix}`;
 
 let localCover: Promise<{ default: ImageMetadata }> | undefined;
 let remoteCover: string | undefined;
@@ -36,8 +35,6 @@ if (note.data?.img) {
     const images = import.meta.glob<{ default: ImageMetadata }>(
       "/src/data/notes/**/*.{jpeg,jpg,png,gif,webp}",
     );
-
-    // 使用路径规范化函数
     const imgPath = normalizePath(
       "/src/data/notes/" + note.id.split("/").slice(0, -1).join("/"),
       note.data?.img,
@@ -53,16 +50,16 @@ if (note.data?.img) {
 ---
 
 <NotesLayout
-  title={`${title} - flwfdd's space`}
+  title={`${title} - flwfdd'space`}
   description={description}
   headings={headings}
   currentPath={note.id}
+  alternates={alternates}
 >
   <div class="mb-8 pb-2">
     {
       (localCover || remoteCover) && (
         <div class="relative rounded-xl overflow-hidden">
-          {/* 封面图片 */}
           <div class="w-full h-64 sm:h-96">
             {localCover && (
               <Image
@@ -80,10 +77,8 @@ if (note.data?.img) {
             )}
           </div>
 
-          {/* 渐变遮罩 */}
           <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-          {/* 标题叠加 */}
           <div class="absolute bottom-0 left-0 right-0 p-6 md:p-8">
             <h1 class="text-2xl md:text-3xl font-extrabold text-white">
               {title}
@@ -96,14 +91,12 @@ if (note.data?.img) {
       )
     }
 
-    {/* 如果没有封面图，显示普通标题 */}
     {
       !(localCover || remoteCover) && (
         <h1 class="text-2xl md:text-3xl font-extrabold">{title}</h1>
       )
     }
 
-    {/* 如果没有封面图，显示描述 */}
     {
       !(localCover || remoteCover) && note.data?.description && (
         <p class="text-gray-500 mt-2">{note.data.description}</p>
@@ -136,10 +129,10 @@ if (note.data?.img) {
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Icon name="mdi:calendar" class="w-4 h-4 min-w-4 min-h-4" />
             {note.data?.created && (
-              <span>创建于 <Time date={note.data.created} /></span>
+              <span>{messages.notes.createdAt} <Time date={note.data.created} /></span>
             )}
             {note.data?.updated && (
-              <span>更新于 <Time date={note.data.updated} /></span>
+              <span>{messages.notes.updatedAt} <Time date={note.data.updated} /></span>
             )}
           </div>
         )
@@ -152,20 +145,20 @@ if (note.data?.img) {
   </MarkdownContent>
 
   <div class="mt-12">
-    <div class="flex items-center justify-between py-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 py-6">
       <a
-        href="/notes"
+        href={localePath(lang, "/notes")}
         class="inline-flex items-center space-x-2 hover:text-cyan-500"
       >
         <Icon name="mdi:arrow-left" class="size-4" />
-        <span>返回笔记列表</span>
+        <span>{messages.notes.backToList}</span>
       </a>
       <button
         class="btn btn-ghost"
         onclick="window.scrollTo({ top: 0, behavior: 'smooth' });"
       >
         <Icon name="mdi:arrow-up" class="size-4" />
-        <span>回到顶部</span>
+        <span>{messages.common.backToTop}</span>
       </button>
     </div>
   </div>

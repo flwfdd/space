@@ -1,6 +1,9 @@
 import type PhotoSwipe from "photoswipe";
 import type { SlideData } from "photoswipe";
 
+import { localizeGalleryPhoto, type GalleryPhotoEntry } from "@/data/gallery";
+import { getClientLocale } from "@/i18n";
+import { getClientUi } from "@/i18n/ui";
 import { createImageViewer, prefersReducedMotion, VIEWER_EASING } from "@/lib/image-viewer";
 import { getGalleryImageUrl, getGalleryOriginalUrl, type GalleryPhoto } from "@/lib/gallery";
 import { formatFileSize, renderCaption, renderInfo, type GalleryOriginalControls } from "@/lib/gallery-info";
@@ -41,11 +44,14 @@ function createSlides(
 }
 
 export async function openGalleryLightbox(
-  photos: readonly GalleryPhoto[],
+  entries: readonly GalleryPhotoEntry[],
   index: number,
   trigger: HTMLElement,
 ): Promise<void> {
-  if (!Number.isInteger(index) || !photos[index]) return;
+  if (!Number.isInteger(index) || !entries[index]) return;
+  const messages = getClientUi();
+  const v = messages.gallery.viewer;
+  const photos = entries.map((entry) => localizeGalleryPhoto(entry, getClientLocale()));
   const root = trigger.closest<HTMLElement>("[data-gallery]") ?? document;
   const triggers = Array.from(root.querySelectorAll<HTMLElement>("[data-gallery-trigger]"));
   const slides = createSlides(photos, triggers);
@@ -99,8 +105,8 @@ export async function openGalleryLightbox(
     counter: false,
     arrowPrev: slides.length > 1,
     arrowNext: slides.length > 1,
-    arrowPrevTitle: "上一张",
-    arrowNextTitle: "下一张",
+    arrowPrevTitle: v.prev,
+    arrowNextTitle: v.next,
   }, triggers.map((trigger) => trigger.closest<HTMLElement>(".gallery-card") ?? trigger));
 
   let originalController: AbortController | undefined;
@@ -126,7 +132,7 @@ export async function openGalleryLightbox(
     button.setAttribute("aria-busy", "true");
     progress.hidden = false;
     progress.value = 0;
-    status.textContent = "准备下载";
+    status.textContent = v.preparing;
 
     try {
       const response = await fetch(getGalleryOriginalUrl(photo), { signal: controller.signal });
@@ -149,9 +155,9 @@ export async function openGalleryLightbox(
 
           if (total > 0) {
             progress.value = loaded;
-            status.textContent = `下载中 ${Math.min(100, Math.round(loaded / total * 100))}%`;
+            status.textContent = v.downloading(Math.min(100, Math.round(loaded / total * 100)));
           } else {
-            status.textContent = `已下载 ${formatFileSize(loaded)}`;
+            status.textContent = v.downloaded(formatFileSize(loaded));
           }
         }
       } else {
@@ -186,11 +192,11 @@ export async function openGalleryLightbox(
         viewer.currSlide.zoomTo(previousZoom, undefined, 0, true);
         viewer.currSlide.panTo(previousPan.x, previousPan.y);
       }
-      label.textContent = "已加载原图";
+      label.textContent = v.originalLoaded;
       status.textContent = "";
     } catch {
       if (controller.signal.aborted) return;
-      status.textContent = "加载失败，点击重试";
+      status.textContent = v.loadFailed;
     } finally {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       if (originalController === controller) originalController = undefined;
@@ -350,8 +356,8 @@ export async function openGalleryLightbox(
       name: "galleryInfo",
       order: 20,
       isButton: true,
-      title: "照片信息",
-      ariaLabel: "照片信息",
+      title: v.info,
+      ariaLabel: v.info,
       html: INFO_ICON,
       onInit: (element) => {
         infoButton = element;
@@ -390,17 +396,17 @@ export async function openGalleryLightbox(
       panel = document.createElement("aside");
       panel.id = "gallery-viewer-info";
       panel.className = "gallery-viewer-info";
-      panel.setAttribute("aria-label", "照片信息");
+      panel.setAttribute("aria-label", v.info);
 
       const handle = document.createElement("button");
       handle.type = "button";
       handle.className = "gallery-viewer-grab";
-      handle.setAttribute("aria-label", "下拉关闭信息面板");
+      handle.setAttribute("aria-label", v.dragCloseInfo);
 
       const closeButton = document.createElement("button");
       closeButton.type = "button";
       closeButton.className = "gallery-viewer-close";
-      closeButton.setAttribute("aria-label", "关闭信息面板");
+      closeButton.setAttribute("aria-label", v.closeInfo);
       closeButton.textContent = "×";
       closeButton.addEventListener("click", () => setInfoVisibility(false, this));
 

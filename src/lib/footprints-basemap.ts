@@ -1,4 +1,5 @@
 import type { ExpressionSpecification, LayerSpecification, Map, MapEventType } from "maplibre-gl";
+import { getClientLocale } from "@/i18n";
 
 const HOST = "https://tiles.versatiles.org";
 const SOURCE = "detail-map";
@@ -10,7 +11,9 @@ interface Colors { land: string; ocean: string; border: string; text: string; te
 
 function layers(colors: Colors, ready: boolean, landReady = ready): LayerSpecification[] {
   const opacity = ready ? 1 : 0;
-  const name: ExpressionSpecification = ["coalesce", ["get", "name_zh-Hans"], ["get", "name_zh"], ["get", "name"], ["get", "name_en"]];
+  const name: ExpressionSpecification = getClientLocale() === "en"
+    ? ["coalesce", ["get", "name_en"], ["get", "name"]]
+    : ["coalesce", ["get", "name_zh-Hans"], ["get", "name_zh"], ["get", "name"], ["get", "name_en"]];
   const text = { "text-field": name, "text-font": ["noto_sans_regular"], "text-padding": 10, "text-max-width": 9 };
   const labelPaint = { "text-color": colors.text, "text-halo-color": colors.land,
     "text-halo-width": 1.3, "text-halo-blur": 0.5, "text-opacity": opacity * 0.75 };

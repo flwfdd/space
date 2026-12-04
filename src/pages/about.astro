@@ -1,7 +1,12 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
+
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
 ---
 
-<Layout>
-    <h1 class="text-center text-4xl font-bold">🚧 正在施工中 🚧</h1>
+<Layout title={`${messages.nav.about} - flwfdd'space`}>
+  <h1 class="text-center text-4xl font-bold">🚧 {messages.common.underConstruction} 🚧</h1>
 </Layout>

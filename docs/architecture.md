@@ -28,6 +28,18 @@ Obsidian Markdown
 | `/footprints` | `src/pages/footprints.astro` | 全历史足迹地球、国家图鉴与年度汇总 |
 | `/notes` | `src/pages/notes/index.astro` | 按更新时间排序的笔记列表 |
 | `/notes/[...id]` | `src/pages/notes/[...id].astro` | 笔记正文、封面、日期和目录 |
+| `/en/*` | `src/pages/en/*.astro` | 上述页面的英文版（薄封装复用同一页面组件） |
+
+## 多语言（i18n）
+
+使用 Astro 内置 `i18n` 路由（`locales: ["zh-CN", "en"]`，`defaultLocale: "zh-CN"`，`prefixDefaultLocale: false`），不引入第三方 i18n 库：
+
+- **路由与页面**：中文路径保持不变，英文路径统一加 `/en`。`src/pages/en/*.astro` 仅作为薄入口渲染根路由对应的页面组件；语言由 `Astro.currentLocale` 经 `getLocale()` 判定。`src/pages/en/notes/[...id].astro` 单独调用 `getNoteStaticPaths("en")` 生成英文笔记路径。
+- **界面词条**：`src/i18n/ui.ts` 以中文对象为类型基准（`Record<Locale, typeof zh>`），新增词条必须同时补齐英文，否则编译报错。服务端用 `getUi(lang)`，客户端脚本用 `getClientUi()`（读取 `<html lang>`，构建时随交互模块按需打包，无额外请求）。
+- **路径工具**：`src/i18n/index.ts` 提供 `localePath(lang, path)`（外链原样返回，英文自动加 `/en`）、`stripLocalePrefix` 和 `switchLocalePath`。站内链接统一经过 `localePath`（含 Gallery ↔ Footprints 联动 URL）。
+- **结构化数据**：`src/data/projects.ts` 与 `src/data/gallery.ts` 保持单一数据源，可翻译字段使用 `Localized<T>`（`{ zh, en? }`），通过 `resolveLocalized` / `localizeProject` / `localizeGalleryPhoto` 取值，未提供英文时回退中文。足迹国家英文名由 `Intl.DisplayNames` 按 ISO 代码生成（`getCountryName`），中文 `name` 保留用于地图轮廓匹配。
+- **语言切换与 SEO**：Header 采用左品牌（`flwfdd'Space`）、右导航与工具的布局，`中 / EN` 切换与主题切换统一放在最右侧（桌面端位于导航图标之后，移动端位于菜单按钮之前）；`Layout.astro` 自动输出 `<html lang>` 与 `hreflang` 互链，未翻译的笔记通过 `getNoteAlternates` 将英文切换链接回退到 `/en/notes`，避免 404。
+- **笔记集合**：`src/lib/notes.ts` 统一按 `en/` 前缀区分语言（`getNoteLocale`、`getNoteSlug`、`getLocalizedNotes`），中文目录不包含英文笔记，`/en/notes` 只列出英文笔记。
 
 `src/layouts/Layout.astro` 提供页面元信息、主题初始化和整体布局。`NotesLayout.astro` 增加笔记目录、大纲及移动端抽屉。
 
@@ -67,7 +79,7 @@ type NoteNode =
 - Tailwind CSS v4 通过 `@tailwindcss/vite` 接入，配置入口为 `src/styles/global.css`。
 - `src/styles/design.css` 定义语义色、表面、文字、边线、基础组件和 Markdown 正文样式。`heading-1`、`heading-2` 等通用类可全局复用，Gallery 与 Projects 共用只含大标题的 `.page-intro` 页头；`.hover-pop` 为列表与卡片提供统一的 `--color-list-hover` 回弹渐显背景（320ms，85% 不透明度，从 0.955 倍弹出），用于项目展台、项目货架、笔记目录、大纲和最近更新列表，`.prose` 规则仅作用于 Markdown 正文。`src/data/notes/设计系统.md` 是面向使用者与 Agent 的设计规范，示例使用同一套样式。
 - `src/styles/projects.css` 只由 Projects 页面导入，数据维护在 `src/data/projects.ts`（仅收录原创公开项目，按开始年份从新到旧排列），整页为纯静态 HTML/CSS：上半部分为 `featuredProjects` 整卡展台，下半部分为 `projectGroups` 分组货架；两者均复用全局 `.hover-pop` 悬停回弹渐显背景，标题文字不变色，货架图标从去饱和恢复主题色。标题链接通过 `::after` 覆盖整张卡片，独立的源码链接置于上层。`src/lib/project-stars.ts` 在构建时从 GitHub REST API 并发读取 Star 数并静态写入页面（`github` 字段填单仓库则取该仓库 Star，填数组则将多个关联仓库的 Star 累加（按钮指向首个仓库），填组织或用户则汇总其前 100 个公开非 fork 仓库的 Star；未填 `github` 时自动识别 GitHub `href`；结果缓存于 `node_modules/.cache/project-stars.json`（有效期 6 小时，不提交仓库），有效期内构建与本地刷新不重复请求；遇到匿名限流（60 次/小时/IP）或超时时回退到上次缓存值并输出警告，无缓存时才省略 Star。支持可选的 `GITHUB_TOKEN` 环境变量将限额提升至 5000 次/小时）。精选卡片可通过 `links` 追加桌面版等独立入口。
-- 站点入口统一维护在 `src/data/navigation.ts`（`siteMenus`）：桌面端顶部导航平时只显示图标，悬停或键盘聚焦时按字数精确过渡 `inline-size`（`calc(var(--chars) * 1em + 0.875rem)`），使相邻项切换时宽度严格此消彼长、左侧按钮不抖动，并标出当前页（`aria-current="page"`）；`<li>` 用内边距保留视觉间距且命中区域无缝相接。首页同心圆下方显示中文文字入口；`md`（768px）以下顶部切换为全屏毛玻璃菜单，菜单项为「调和色图标 + 中文文字」。
+- 站点入口统一维护在 `src/data/navigation.ts`（`siteMenus`）：桌面端顶部导航平时只显示图标，悬停或键盘聚焦时按字数精确过渡 `inline-size`（`calc(var(--chars) * 1em + 0.875rem)`），使相邻项切换时宽度严格此消彼长、左侧按钮不抖动，并标出当前页（`aria-current="page"`）；`<li>` 用内边距保留视觉间距且命中区域无缝相接。首页同心圆内展示「欢迎来到范滇东的美丽新世界 / Welcome to flwfdd's Brave New World」，下方显示「图标 + 文字」入口；`md`（768px）以下顶部切换为全屏毛玻璃菜单，菜单项为「调和色图标 + 文字」。
 - `src/styles/gallery.css` 只由 Gallery 页面导入，包含照片墙和查看器样式；界面元素（遮罩、信息栏、参数标签、徽标与操作按钮）统一采用中性灰白与磨砂质感，背景模糊层降低饱和度，避免抢占照片本身色彩，仅键盘焦点环与链接悬停保留主题青色。
 - `src/styles/image-viewer.css` 随共用查看器按需加载，统一控件外观与过渡；`media-lightbox.css` 仅负责笔记预览的页面模糊背景。
 - `MarkdownContent.astro` 负责正文容器、复制按钮和媒体预览初始化。

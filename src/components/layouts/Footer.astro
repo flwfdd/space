@@ -1,11 +1,14 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 
 export interface Props {
   class?: string;
 }
 
 const { class: className = "" } = Astro.props;
+const messages = getUi(getLocale(Astro.currentLocale));
 ---
 
 <footer
@@ -83,7 +86,7 @@ const { class: className = "" } = Astro.props;
             name="mdi:email"
             class="size-4 group-hover:scale-110 transition-transform duration-200"
           />
-          <span>邮箱</span>
+          <span>{messages.footer.email}</span>
         </a>
       </div>
     </div>

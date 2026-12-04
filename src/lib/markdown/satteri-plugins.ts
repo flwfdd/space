@@ -11,7 +11,10 @@
 // 一定能解析到，且本文件仅被 astro.config.mjs 以 JS 方式引入。
 
 import katex from 'katex';
+import { ui } from "../../i18n/ui";
 import { COPY_ICON } from '../copy-icon.ts';
+
+const MD_LABELS = ui["zh-CN"].markdown;
 
 type Ctx = any;
 type Node = any;
@@ -142,9 +145,9 @@ export const codeBlockPlugin = {
     visit(node: Node, _ctx: Ctx) {
       const hasLines = hasCodeLines(node);
       const actions = [
-        ...(hasLines ? [codeButton('code-line-number-toggle', '显示行号', LINE_NUMBERS_ICON, true)] : []),
-        codeButton('code-wrap', '切换自动换行', WRAP_ICON, true),
-        codeButton('code-copy', '复制代码', COPY_ICON),
+        ...(hasLines ? [codeButton('code-line-number-toggle', MD_LABELS.showLineNumbers, LINE_NUMBERS_ICON, true)] : []),
+        codeButton('code-wrap', MD_LABELS.toggleWrap, WRAP_ICON, true),
+        codeButton('code-copy', MD_LABELS.copyCode, COPY_ICON),
       ];
       return {
         type: 'element',

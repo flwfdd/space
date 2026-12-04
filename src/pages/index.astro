@@ -1,9 +1,16 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { siteMenus } from "@/data/navigation";
+import { getSiteMenus } from "@/data/navigation";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
+import { Icon } from "astro-icon/components";
+
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
+const siteMenus = getSiteMenus(lang);
 ---
 
-<Layout>
+<Layout title={messages.home.title} description={messages.home.description}>
   <!-- 最外层容器 -->
   <div
     class="size-[calc(min(75vw,75vh))] sm:size-[calc(min(45vw,45vh))] mx-auto bg-cyan-500/75 rounded-3xl relative"
@@ -40,23 +47,27 @@ import { siteMenus } from "@/data/navigation";
     <!-- 标题文字 -->
     <div
       id="title"
-      class="absolute inset-0 flex flex-col items-center justify-center text-center text-3xl font-extrabold"
+      class:list={[
+        "absolute inset-0 flex flex-col items-center justify-center text-center font-extrabold",
+        lang === "en" ? "px-6 text-xl sm:text-2xl leading-snug" : "text-3xl",
+      ]}
     >
-      欢迎来到
+      {messages.home.welcomeLine1}
       <br />
-      范滇东的美丽新世界
+      {messages.home.welcomeLine2}
     </div>
   </div>
 
-  <nav class="mt-10 mb-16 flex flex-wrap items-center justify-center gap-2 sm:gap-3" aria-label="站内导航">
+  <nav class="mt-10 mb-16 flex flex-wrap items-center justify-center gap-2 sm:gap-3" aria-label={messages.nav.site}>
     {
       siteMenus.map((menu) => (
         <a
           href={menu.href}
-          data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
+          data-astro-prefetch={menu.key === "footprints" ? "false" : undefined}
           class="btn btn-ghost"
         >
-          {menu.name}
+          <Icon name={menu.icon} class="size-4" aria-hidden="true" />
+          <span>{menu.name}</span>
         </a>
       ))
     }

@@ -1,9 +1,13 @@
 ---
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
+
 export interface Props {
   headings?: { depth: number; slug: string; text: string }[];
 }
 
 const { headings = [] } = Astro.props;
+const messages = getUi(getLocale(Astro.currentLocale));
 ---
 
 {
@@ -13,7 +17,7 @@ const { headings = [] } = Astro.props;
         <span class="size-8 bg-cyan-300 border-4 border-cyan-200 dark:bg-cyan-700 dark:border-cyan-800 rounded-lg flex items-center justify-center">
           📖
         </span>
-        <span>大纲</span>
+        <span>{messages.notes.toc}</span>
       </h3>
 
       <nav class="flex-1 overflow-y-auto">

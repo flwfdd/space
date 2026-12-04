@@ -1,6 +1,7 @@
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 import type PhotoSwipe from "photoswipe";
 import type { PhotoSwipeOptions } from "photoswipe";
+import { getClientUi } from "@/i18n/ui";
 import "photoswipe/style.css";
 import "@/styles/image-viewer.css";
 
@@ -16,6 +17,7 @@ export async function createImageViewer(
   thumbnails: readonly HTMLElement[],
 ) {
   const { default: pswpModule } = await import("photoswipe");
+  const messages = getClientUi().viewer;
   const lightbox = new PhotoSwipeLightbox({
     pswpModule,
     showHideAnimationType: "zoom",
@@ -29,9 +31,9 @@ export async function createImageViewer(
     zoom: false,
     imageClickAction: "zoom",
     tapAction: false,
-    closeTitle: "关闭",
-    arrowPrevTitle: "上一项",
-    arrowNextTitle: "下一项",
+    closeTitle: messages.close,
+    arrowPrevTitle: messages.prev,
+    arrowNextTitle: messages.next,
     closeSVG: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     arrowPrevSVG: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
     arrowNextSVG: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
@@ -73,8 +75,8 @@ export async function createImageViewer(
 
   lightbox.on("uiRegister", function (this: PhotoSwipe) {
     for (const [name, title, factor, html, order] of [
-      ["zoomIn", "放大", 1.25, '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', 10],
-      ["zoomOut", "缩小", 0.8, '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>', 15],
+      ["zoomIn", messages.zoomIn, 1.25, '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', 10],
+      ["zoomOut", messages.zoomOut, 0.8, '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>', 15],
     ] as const) {
       this.ui?.registerElement({
         name,

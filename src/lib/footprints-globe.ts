@@ -3,6 +3,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type * as GeoJSON from "geojson";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { allCountryMapNames, getCountryByCode, getCountryByMapName } from "@/data/footprints";
+import { getClientLocale, localePath } from "@/i18n";
+import { getClientUi } from "@/i18n/ui";
 import { FOOTPRINT_LEVEL_COUNT, parseFootprintsLocationTarget, type FootprintData } from "./footprints";
 import { attachGlobeRotation } from "./globe-rotation";
 import { attachFootprintPulses } from "./footprints-pulses";
@@ -188,7 +190,7 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     fadeDuration: reducedMotion.matches ? 0 : 180,
   });
   map.touchZoomRotate.disableRotation();
-  map.getCanvas().setAttribute("aria-label", "足迹地球，方向键移动，加减键缩放");
+  map.getCanvas().setAttribute("aria-label", getClientUi().footprints.canvasLabel);
 
   const countryIdsByCode = new Map<string, number[]>();
   let activeCountryIds: number[] = [];
@@ -257,9 +259,9 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
       photoCard.hidden = true;
       return;
     }
-    find("photo-title").textContent = label || "拍摄地";
+    find("photo-title").textContent = label || getClientUi().gallery.viewer.location;
     find("photo-hint").hidden = !returnUrl;
-    if (returnUrl) photoLink.href = returnUrl;
+    if (returnUrl) photoLink.href = localePath(getClientLocale(), returnUrl);
     else photoLink.removeAttribute("href");
     photoCard.hidden = false;
     positionPhotoCard();
@@ -332,10 +334,10 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     console.warn("Footprints map:", event.error);
     const source = "sourceId" in event ? event.sourceId : undefined;
     if (!root.dataset.ready || source === "countries" || source === "footprints") {
-      onError("地图暂时未能加载，请再试一次");
+      onError(getClientUi().footprints.mapLoadFailed);
     }
   });
-  map.on("webglcontextlost", () => onError("地图显示已暂停，正在等待恢复"));
+  map.on("webglcontextlost", () => onError(getClientUi().footprints.contextLost));
   map.on("webglcontextrestored", () => { status.hidden = true; });
   map.on("zoom", () => { root.dataset.exploring = String(map.getZoom() > 2.8); });
   map.on("move", positionPhotoCard);

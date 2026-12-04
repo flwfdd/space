@@ -1,6 +1,8 @@
 ---
-import { getCollection } from "astro:content";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import { buildNoteTree } from "@/lib/note-tree";
+import { getLocalizedNotes } from "@/lib/notes";
 import NoteTree from "./NoteTree.astro";
 
 export interface Props {
@@ -8,9 +10,9 @@ export interface Props {
 }
 
 const { currentPath } = Astro.props;
-const notes = (await getCollection("notes")).filter(
-  (note) => note.data.publish !== false,
-);
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
+const notes = await getLocalizedNotes(lang);
 const tree = buildNoteTree(notes);
 ---
 
@@ -19,9 +21,9 @@ const tree = buildNoteTree(notes);
     <span class="size-8 bg-cyan-300 border-4 border-cyan-200 dark:bg-cyan-700 dark:border-cyan-800 rounded-lg flex items-center justify-center">
       📚
     </span>
-    <span>目录</span>
+    <span>{messages.notes.index}</span>
   </h3>
-  <nav class="flex-1 overflow-y-auto" aria-label="笔记目录">
+  <nav class="flex-1 overflow-y-auto" aria-label={messages.notes.indexNav}>
     <NoteTree tree={tree} currentPath={currentPath} />
   </nav>
 </aside>

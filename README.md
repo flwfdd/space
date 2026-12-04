@@ -1,6 +1,6 @@
 # flwfdd'Space
 
-基于 Astro 的个人静态知识空间。内容以 Obsidian Markdown 笔记为主，支持 KaTeX、Mermaid、代码高亮、Projects、Gallery、足迹地球、明暗主题、响应式目录和客户端时区显示。
+基于 Astro 的个人静态知识空间，支持中英双语（中文无前缀，英文位于 `/en`）。内容以 Obsidian Markdown 笔记为主，支持 KaTeX、Mermaid、代码高亮、Projects、Gallery、足迹地球、明暗主题、响应式目录和客户端时区显示。
 
 ## 技术栈
 
@@ -65,7 +65,8 @@ updated: 2025-09-16T18:59:11+08:00
 ```text
 src/
   components/        Astro 组件、Time、Drawer 和笔记目录
-  data/              笔记、Projects、Gallery 与足迹数据
+  data/              笔记（含 en/ 英文笔记）、Projects、Gallery 与足迹数据
+  i18n/              多语言路径工具与界面词条
   integrations/      客户端集成
   layouts/           页面布局
   lib/               日期、目录树、路径和 Markdown 工具

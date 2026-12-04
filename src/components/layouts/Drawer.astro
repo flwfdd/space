@@ -1,5 +1,9 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
+
+const messages = getUi(getLocale(Astro.currentLocale));
 
 export interface Props {
   id: string;
@@ -48,7 +52,7 @@ const {
         type="button"
         data-drawer-close
         class="btn btn-ghost btn-icon size-10"
-        aria-label={`关闭${label}`}
+        aria-label={messages.common.closeTarget(label)}
       >
         <Icon name="mdi:close" class="size-6" />
       </button>

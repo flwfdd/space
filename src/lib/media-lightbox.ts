@@ -1,6 +1,7 @@
 import type PhotoSwipe from "photoswipe";
 import type { SlideData } from "photoswipe";
 import { createImageViewer, prefersReducedMotion } from "@/lib/image-viewer";
+import { getClientUi } from "@/i18n/ui";
 import "@/styles/media-lightbox.css";
 
 type MediaEntry = {
@@ -80,7 +81,7 @@ function mermaidItem(pre: HTMLElement): SlideData | undefined {
     msrc: objectUrl,
     width,
     height,
-    alt: "Mermaid 图表",
+    alt: getClientUi().markdown.mermaidDiagram,
   };
 }
 

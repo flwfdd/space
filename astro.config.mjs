@@ -17,6 +17,13 @@ import {
 
 // https://astro.build/config
 export default defineConfig({
+  i18n: {
+    locales: ['zh-CN', 'en'],
+    defaultLocale: 'zh-CN',
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
   // Prerender internal links on hover so navigation feels instant (pairs with
   // experimental.clientPrerender below; browsers without Speculation Rules fall
   // back to regular prefetch).

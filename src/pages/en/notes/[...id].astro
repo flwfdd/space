@@ -1,0 +1,10 @@
+---
+import NotePage from "../../notes/[...id].astro";
+import { getNoteStaticPaths } from "@/lib/notes";
+
+export async function getStaticPaths() {
+  return getNoteStaticPaths("en");
+}
+---
+
+<NotePage {...Astro.props} />

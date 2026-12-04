@@ -25,6 +25,7 @@ Agent 修改本仓库前，先阅读本文件和与任务相关的 `docs/` 文�
 | 设计 token 与基础组件 | 使用 `src/styles/design.css`，示例与约定见 `src/data/notes/设计系统.md` |
 | 日期与时间 | 统一使用 `src/components/Time.astro`，由浏览器按客户端时区显示 |
 | 移动端抽屉 | 统一使用 `src/components/layouts/Drawer.astro` 的原生 `<dialog>` |
+| 多语言（中英） | 界面词条用 `src/i18n/ui.ts`（中英 key 严格对齐），路径与字段解析用 `src/i18n/index.ts`；英文笔记放 `src/data/notes/en/` 且与中文版同相对路径 |
 | 笔记目录 | 使用 `src/lib/note-tree.ts` 和 `NoteTree.astro`，文件夹展开使用原生 `<details>` |
 | 本地 SVG | 放在 `public/`，同时支持静态引用和 `astro-icon`；小型 SVG 不走 Git LFS |
 | 媒体预览 | Gallery 与笔记共用 `src/lib/image-viewer.ts` 的动画和控件；笔记入口与数据由 `media-preview.ts`、`media-lightbox.ts` 处理；实现说明见 `docs/markdown.md` |

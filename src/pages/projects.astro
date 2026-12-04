@@ -1,17 +1,23 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { featuredProjects, projectGroups, type Project } from "@/data/projects";
+import { featuredProjects, localizeProject, localizeProjectGroup, projectGroups, type ResolvedProject } from "@/data/projects";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import { fetchGitHubStars, formatStarCount, getGitHubTargets } from "@/lib/project-stars";
 import { Icon } from "astro-icon/components";
 import "@/styles/projects.css";
 
-const stars = await fetchGitHubStars([...featuredProjects, ...projectGroups.flatMap((group) => group.projects)]);
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
+const featured = featuredProjects.map((project) => localizeProject(project, lang));
+const groups = projectGroups.map((group) => localizeProjectGroup(group, lang));
+const stars = await fetchGitHubStars([...featured, ...groups.flatMap((group) => group.projects)]);
 
 function linkProps(href: string) {
   return /^https?:\/\//.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
 }
 
-function getStars(project: Project) {
+function getStars(project: ResolvedProject) {
   let total = 0;
   let found = false;
   for (const target of getGitHubTargets(project)) {
@@ -25,15 +31,15 @@ function getStars(project: Project) {
 }
 ---
 
-<Layout title="项目 - flwfdd'space" description="做过的东西，和正在折腾的实验。">
+<Layout title={messages.projects.pageTitle} description={messages.projects.description}>
   <div class="projects-page">
     <header class="page-intro">
-      <h1>项目<span>。</span></h1>
+      <h1>{messages.projects.title}<span>。</span></h1>
     </header>
 
-    <section class="projects-featured" aria-label="精选项目">
+    <section class="projects-featured" aria-label={messages.projects.featured}>
       {
-        featuredProjects.map((project, index) => {
+        featured.map((project, index) => {
           const starCount = getStars(project);
           const githubUrl = Array.isArray(project.github) ? project.github[0] : project.github;
           const isOrg = githubUrl !== undefined && getGitHubTargets({ ...project, github: githubUrl })[0]?.kind === "owner";
@@ -79,7 +85,7 @@ function getStars(project: Project) {
                   {githubUrl && (
                     <a href={githubUrl} class="btn btn-ghost" {...linkProps(githubUrl)}>
                       <Icon name="mdi:github" aria-hidden="true" />
-                      <span>{isOrg ? "开源组织" : "源码"}</span>
+                      <span>{isOrg ? messages.projects.organization : messages.projects.source}</span>
                     </a>
                   )}
                   {project.links?.map((link) => (
@@ -98,7 +104,7 @@ function getStars(project: Project) {
 
     <div class="project-groups">
       {
-        projectGroups.map((group) => (
+        groups.map((group) => (
           <section class="project-group">
             <header class="project-group-header">
               <h2>{group.title}</h2>

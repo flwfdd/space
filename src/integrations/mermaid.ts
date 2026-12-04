@@ -1,8 +1,15 @@
 import type { AstroIntegration } from 'astro';
+import { ui } from '../i18n/ui';
+
+const LABELS = {
+  en: { load: ui.en.markdown.mermaidLoadFailed, render: ui.en.markdown.mermaidRenderFailed },
+  zh: { load: ui['zh-CN'].markdown.mermaidLoadFailed, render: ui['zh-CN'].markdown.mermaidRenderFailed },
+};
 
 // 客户端渲染脚本：查找由 satteri mermaidPlugin 生成的 <pre class="mermaid">，
 // 动态加载 mermaid 渲染。主题跟随本项目的 <html> 上的 .dark 类切换。
 const CLIENT_SCRIPT = `
+const LABELS = document.documentElement.lang === 'en' ? ${JSON.stringify(LABELS.en)} : ${JSON.stringify(LABELS.zh)};
 let mermaidMod;
 function mermaidConfig(isDark) {
   return {
@@ -49,7 +56,7 @@ async function renderMermaid() {
   } catch (error) {
     for (const node of nodes) {
       const code = document.createElement('code');
-      code.textContent = 'Mermaid 加载失败: ' + (error && error.message ? error.message : error);
+      code.textContent = LABELS.load + ': ' + (error && error.message ? error.message : error);
       node.replaceChildren(code);
     }
     return;
@@ -68,7 +75,7 @@ async function renderMermaid() {
     } catch (error) {
       const code = document.createElement('code');
       code.style.color = '#e11d48';
-      code.textContent = 'Mermaid 渲染失败: ' + (error && error.message ? error.message : error);
+      code.textContent = LABELS.render + ': ' + (error && error.message ? error.message : error);
       node.replaceChildren(code);
     }
   }

@@ -2,26 +2,30 @@
 import InlineMarkdown from "@/components/gallery/InlineMarkdown.astro";
 import Time from "@/components/Time.astro";
 import Layout from "@/layouts/Layout.astro";
-import { galleryPhotos } from "@/data/gallery";
+import { galleryPhotos, localizeGalleryPhoto } from "@/data/gallery";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import { getGalleryImageUrl } from "@/lib/gallery";
 import { Icon } from "astro-icon/components";
 import "@/styles/gallery.css";
 
-const photos = galleryPhotos;
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
+const photos = galleryPhotos.map((photo) => localizeGalleryPhoto(photo, lang));
 ---
 
 <Layout
-  title="画廊 - flwfdd'space"
-  description="一些照片，和它们发生的地方。"
+  title={messages.gallery.pageTitle}
+  description={messages.gallery.description}
 >
   <section class="gallery-page" data-gallery>
     <header class="page-intro">
-      <h1>画廊<span>。</span></h1>
+      <h1>{messages.gallery.title}<span>。</span></h1>
     </header>
 
     {
       photos.length > 0 ? (
-        <ul class="gallery-grid" aria-label="照片列表">
+        <ul class="gallery-grid" aria-label={messages.gallery.listLabel}>
           {
             photos.map((photo, index) => (
               <li class="gallery-card">
@@ -30,7 +34,7 @@ const photos = galleryPhotos;
                   href={getGalleryImageUrl(photo, "high")}
                   data-gallery-trigger
                   data-gallery-index={index}
-                  aria-label={`查看照片：${photo.title ?? "未命名"}`}
+                  aria-label={messages.gallery.viewPhoto(photo.title ?? messages.common.untitled)}
                 >
                   <span
                     class="gallery-item-media"
@@ -49,7 +53,7 @@ const photos = galleryPhotos;
                 </a>
 
                 <div class="gallery-card-caption">
-                  <h2 class="gallery-card-title">{photo.title ?? "未命名"}</h2>
+                  <h2 class="gallery-card-title">{photo.title ?? messages.common.untitled}</h2>
                   {photo.description && (
                     <p class="gallery-card-description">
                       <InlineMarkdown value={photo.description} />
@@ -64,7 +68,7 @@ const photos = galleryPhotos;
                         </p>
                       )}
                       {photo.tags && photo.tags.length > 0 && (
-                        <div class="gallery-card-tags" aria-label="标签">
+                        <div class="gallery-card-tags" aria-label={messages.gallery.tagsLabel}>
                           {photo.tags.map((tag) => <span>{tag}</span>)}
                         </div>
                       )}
@@ -79,7 +83,7 @@ const photos = galleryPhotos;
           }
         </ul>
       ) : (
-        <p class="gallery-empty">还没有照片。</p>
+        <p class="gallery-empty">{messages.gallery.empty}</p>
       )
     }
   </section>

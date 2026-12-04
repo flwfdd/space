@@ -1,4 +1,5 @@
 import { galleryPhotos } from "@/data/gallery";
+import { getClientUi } from "@/i18n/ui";
 import { launchImageViewer } from "@/lib/image-viewer-launch";
 
 export function initGallery(): void {
@@ -13,7 +14,7 @@ export function initGallery(): void {
         await openGalleryLightbox(galleryPhotos, index, trigger);
       });
     } catch (error) {
-      console.error("Gallery 预览加载失败", error);
+      console.error(getClientUi().gallery.previewFailed, error);
       window.location.assign(trigger.href);
     }
   };

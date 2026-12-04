@@ -1,27 +1,34 @@
 ---
 import { Icon } from "astro-icon/components";
 import Layout from "@/layouts/Layout.astro";
-import { CONTINENTS, visitedCountries } from "@/data/footprints";
+import { CONTINENTS, getCountryName, visitedCountries } from "@/data/footprints";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import "@/styles/footprints.css";
 
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
 const visitedContinents = CONTINENTS.map((continent) => ({
-  ...continent,
-  countries: visitedCountries.filter((country) => country.continent === continent.name),
+  name: messages.footprints.continents[continent.name] ?? continent.name,
+  total: continent.total,
+  countries: visitedCountries
+    .filter((country) => country.continent === continent.name)
+    .map((country) => ({ code: country.code, name: getCountryName(country, lang) })),
 })).filter((continent) => continent.countries.length > 0);
 ---
 
-<Layout title="足迹 · flwfdd'space" description="一些走过的地方，留在这颗小小的地球上。" immersive>
-  <section class="footprints" data-footprints aria-label="足迹地图">
+<Layout title={messages.footprints.pageTitle} description={messages.footprints.description} immersive>
+  <section class="footprints" data-footprints aria-label={messages.footprints.ariaLabel}>
     <header class="footprints-intro">
-      <h1>足迹<span>。</span></h1>
+      <h1>{messages.footprints.title}<span>。</span></h1>
       <div class="footprints-stats">
         <div aria-live="polite" aria-atomic="true">
           <strong data-distance>—</strong>
-          <span data-distance-label>总里程 · km</span>
+          <span data-distance-label>{messages.footprints.totalDistance}</span>
         </div>
         <div>
           <strong data-country-count>{visitedCountries.length}</strong>
-          <span data-country-label>国家和地区</span>
+          <span data-country-label>{messages.footprints.countriesAndRegions}</span>
         </div>
       </div>
     </header>
@@ -30,20 +37,20 @@ const visitedContinents = CONTINENTS.map((continent) => ({
       <div class="footprints-map" data-map></div>
       <div class="footprints-status" data-status role="status">
         <span class="footprints-loading" aria-hidden="true"></span>
-        <p data-status-message>正在点亮足迹</p>
-        <button type="button" class="btn" data-retry hidden>重新加载</button>
+        <p data-status-message>{messages.footprints.lighting}</p>
+        <button type="button" class="btn" data-retry hidden>{messages.footprints.retry}</button>
       </div>
       <div class="footprints-photo-card" data-photo-card hidden>
-        <button type="button" class="footprints-photo-close" data-photo-close aria-label="关闭">×</button>
+        <button type="button" class="footprints-photo-close" data-photo-close aria-label={messages.common.close}>×</button>
         <a class="footprints-photo-link" data-photo-link>
           <strong data-photo-title></strong>
-          <span data-photo-hint>在画廊中查看</span>
+          <span data-photo-hint>{messages.footprints.viewInGallery}</span>
         </a>
       </div>
     </div>
 
     <footer class="footprints-bottom">
-      <div class="footprints-matrix" role="group" aria-label="各洲到访国家和地区">
+      <div class="footprints-matrix" role="group" aria-label={messages.footprints.continentGroup}>
         {visitedContinents.map((continent) => (
           <div class="footprints-continent">
             <div class="footprints-continent-label">
@@ -56,7 +63,7 @@ const visitedContinents = CONTINENTS.map((continent) => ({
                   type="button"
                   class="footprints-flag-avatar"
                   data-country-dot={country.code}
-                  aria-label={`飞往${country.name}`}
+                  aria-label={messages.footprints.flyTo(country.name)}
                 >
                   <Icon name={`circle-flags:${country.code.toLowerCase()}`} />
                 </button>
@@ -65,10 +72,10 @@ const visitedContinents = CONTINENTS.map((continent) => ({
           </div>
         ))}
       </div>
-      <figure class="footprints-chart" data-years aria-label="年度里程"></figure>
+      <figure class="footprints-chart" data-years aria-label={messages.footprints.annualChart}></figure>
     </footer>
 
-    <noscript><p class="footprints-noscript">启用 JavaScript 后，可以旋转地球并查看足迹与年度里程。</p></noscript>
+    <noscript><p class="footprints-noscript">{messages.footprints.noscript}</p></noscript>
   </section>
 </Layout>
 

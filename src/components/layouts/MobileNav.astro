@@ -1,16 +1,20 @@
 ---
 import { Icon } from "astro-icon/components";
-import type { SiteMenu } from "@/data/navigation";
+import type { ResolvedSiteMenu } from "@/data/navigation";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 
 export interface Props {
   id: string;
   label: string;
   triggerLabel: string;
-  menus: SiteMenu[];
+  menus: ResolvedSiteMenu[];
   class?: string;
 }
 
 const { id, label, triggerLabel, menus, class: className = "" } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
 const pathname = Astro.url.pathname;
 ---
 
@@ -28,17 +32,17 @@ const pathname = Astro.url.pathname;
   </button>
 
   <dialog id={id} data-mobile-nav aria-label={label}>
-    <button type="button" class="mobile-nav-close btn btn-ghost btn-icon size-10" data-mobile-nav-close aria-label={`关闭${label}`}>
+    <button type="button" class="mobile-nav-close btn btn-ghost btn-icon size-10" data-mobile-nav-close aria-label={messages.common.closeTarget(label)}>
       <Icon name="mdi:close" class="size-6" />
     </button>
-    <nav class="mobile-nav-list" aria-label="移动端导航">
+    <nav class="mobile-nav-list" aria-label={label}>
       {menus.map((menu, index) => (
         <a
           href={menu.href}
-          data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
+          data-astro-prefetch={menu.key === "footprints" ? "false" : undefined}
           class="mobile-nav-link"
           style={`--i: ${index}`}
-          aria-current={menu.href !== "/" && pathname.startsWith(menu.href) ? "page" : undefined}
+          aria-current={menu.key !== "blog" && pathname.startsWith(menu.href) ? "page" : undefined}
         >
           <Icon name={menu.icon} class="mobile-nav-icon" aria-hidden="true" />
           <span>{menu.name}</span>

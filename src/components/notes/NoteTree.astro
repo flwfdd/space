@@ -1,9 +1,11 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getLocale, localePath } from "@/i18n";
 import {
   sortedNoteNodes,
   type NoteTree as NoteTreeData,
 } from "@/lib/note-tree";
+import { getNoteSlug } from "@/lib/notes";
 import NoteTree from "./NoteTree.astro";
 
 export interface Props {
@@ -13,6 +15,7 @@ export interface Props {
 }
 
 const { tree, currentPath, pathPrefix = "" } = Astro.props;
+const lang = getLocale(Astro.currentLocale);
 ---
 
 <ul class={pathPrefix ? "ml-2 border-l border-gray-200 dark:border-gray-700 pl-2" : undefined}>
@@ -25,7 +28,7 @@ const { tree, currentPath, pathPrefix = "" } = Astro.props;
         return (
           <li>
             <a
-              href={`/notes/${node.note.id}`}
+              href={localePath(lang, `/notes/${getNoteSlug(node.note)}`)}
               title={node.title}
               aria-current={isActive ? "page" : undefined}
               class:list={[

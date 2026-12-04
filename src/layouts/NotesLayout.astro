@@ -3,19 +3,39 @@ import Layout from "./Layout.astro";
 import Drawer from "@/components/layouts/Drawer.astro";
 import NotesIndex from "@/components/notes/NotesIndex.astro";
 import TableOfContents from "@/components/notes/TableOfContents.astro";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
 import { Icon } from "astro-icon/components";
 
+export interface Props {
+  title?: string;
+  description?: string;
+  headings?: { depth: number; slug: string; text: string }[];
+  showSidebar?: boolean;
+  showToc?: boolean;
+  currentPath?: string;
+  alternates?: { zh: string; en: string };
+}
+
 const {
-  title = "笔记 - flwfdd's space",
-  description = "数字花园",
+  title,
+  description,
   headings = [],
   showSidebar = true,
   showToc = true,
   currentPath,
+  alternates,
 } = Astro.props;
+
+const lang = getLocale(Astro.currentLocale);
+const messages = getUi(lang);
 ---
 
-<Layout title={title} description={description}>
+<Layout
+  title={title ?? `${messages.notes.title} - flwfdd'space`}
+  description={description ?? messages.notes.listDescription}
+  alternates={alternates}
+>
   <div class="flex max-w-screen-xl mx-auto">
     {
       showSidebar && (
@@ -47,8 +67,8 @@ const {
       showSidebar && (
         <Drawer
           id="mobile-sidebar"
-          label="笔记目录"
-          triggerLabel="打开笔记目录"
+          label={messages.notes.indexNav}
+          triggerLabel={messages.notes.openIndex}
           side="left"
           showHeader={false}
           class="lg:hidden"
@@ -64,8 +84,8 @@ const {
       showToc && headings.length > 0 && (
         <Drawer
           id="mobile-toc"
-          label="大纲"
-          triggerLabel="打开大纲"
+          label={messages.notes.toc}
+          triggerLabel={messages.notes.openToc}
           side="right"
           showHeader={false}
           class="xl:hidden"

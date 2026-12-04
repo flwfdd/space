@@ -1,12 +1,16 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getLocale } from "@/i18n";
+import { getUi } from "@/i18n/ui";
+
+const messages = getUi(getLocale(Astro.currentLocale));
 ---
 
 <div class="theme-toggle">
   <button
     id="theme-toggle"
     class="btn btn-ghost btn-icon size-10"
-    aria-label="切换主题"
+    aria-label={messages.theme.toggle}
   >
     <Icon
       name="mdi:white-balance-sunny"

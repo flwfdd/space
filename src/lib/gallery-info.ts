@@ -1,3 +1,5 @@
+import { getClientLocale, localePath } from "@/i18n";
+import { getClientUi } from "@/i18n/ui";
 import { formatDate, formatUtcOffset } from "@/lib/date";
 import { getFootprintsLocationUrl } from "@/lib/footprints";
 import { getGalleryShareUrl, type GalleryPhoto } from "@/lib/gallery";
@@ -133,13 +135,15 @@ export function renderInfo(
   originalLoaded = false,
 ): void {
   panel.replaceChildren();
+  const lang = getClientLocale();
+  const messages = getClientUi();
 
   const header = document.createElement("div");
   header.className = "gallery-viewer-header";
 
   const title = document.createElement("h2");
   title.className = "gallery-viewer-title";
-  title.textContent = photo.title ?? "Untitled";
+  title.textContent = photo.title ?? messages.common.untitled;
 
   header.append(title);
   panel.append(header);
@@ -154,43 +158,44 @@ export function renderInfo(
   const details = document.createElement("dl");
   details.className = "gallery-viewer-details";
 
+  const v = messages.gallery.viewer;
   if (photo.location) {
-    appendMetaRow(details, "地点", photo.location.name, "location");
+    appendMetaRow(details, v.location, photo.location.name, "location");
     if (photo.location.latitude != null && photo.location.longitude != null) {
       appendMetaRow(
         details,
-        "经纬度",
+        v.coordinates,
         `${photo.location.latitude}, ${photo.location.longitude}`,
         "coordinates",
       );
     }
     if (photo.location.altitude != null) {
-      appendMetaRow(details, "海拔", `${photo.location.altitude}m`, "altitude");
+      appendMetaRow(details, v.altitude, `${photo.location.altitude}m`, "altitude");
     }
   }
 
   if (photo.capturedAt) {
     try {
-      appendMetaRow(details, "拍摄时间", formatDate(photo.capturedAt, { format: "datetime" }), "calendar");
-      appendMetaRow(details, "时区", formatUtcOffset(photo.capturedAt), "timezone");
+      appendMetaRow(details, v.capturedAt, formatDate(photo.capturedAt, { format: "datetime" }), "calendar");
+      appendMetaRow(details, v.timezone, formatUtcOffset(photo.capturedAt), "timezone");
     } catch {
-      appendMetaRow(details, "拍摄时间", photo.capturedAt, "calendar");
+      appendMetaRow(details, v.capturedAt, photo.capturedAt, "calendar");
     }
   }
 
   const exif = photo.exif;
-  if (exif?.camera) appendMetaRow(details, "相机", exif.camera, "camera");
-  if (exif?.lens) appendMetaRow(details, "镜头", exif.lens, "lens");
-  if (exif?.focalLength != null) appendMetaRow(details, "焦距", `${exif.focalLength}mm`, "focalLength");
-  if (exif?.aperture != null) appendMetaRow(details, "光圈", `f/${exif.aperture}`, "aperture");
-  if (exif?.shutterSpeed != null) appendMetaRow(details, "快门", formatShutterSpeed(exif.shutterSpeed), "shutter");
-  if (exif?.iso != null) appendMetaRow(details, "感光度", `ISO ${exif.iso}`, "iso");
+  if (exif?.camera) appendMetaRow(details, v.camera, exif.camera, "camera");
+  if (exif?.lens) appendMetaRow(details, v.lens, exif.lens, "lens");
+  if (exif?.focalLength != null) appendMetaRow(details, v.focalLength, `${exif.focalLength}mm`, "focalLength");
+  if (exif?.aperture != null) appendMetaRow(details, v.aperture, `f/${exif.aperture}`, "aperture");
+  if (exif?.shutterSpeed != null) appendMetaRow(details, v.shutter, formatShutterSpeed(exif.shutterSpeed), "shutter");
+  if (exif?.iso != null) appendMetaRow(details, v.iso, `ISO ${exif.iso}`, "iso");
 
   if (photo.width && photo.height) {
-    appendMetaRow(details, "尺寸", `${photo.width} × ${photo.height}`, "dimensions");
+    appendMetaRow(details, v.dimensions, `${photo.width} × ${photo.height}`, "dimensions");
   }
-  if (photo.format) appendMetaRow(details, "格式", photo.format, "format");
-  if (photo.size != null) appendMetaRow(details, "文件大小", formatFileSize(photo.size), "fileSize");
+  if (photo.format) appendMetaRow(details, v.format, photo.format, "format");
+  if (photo.size != null) appendMetaRow(details, v.fileSize, formatFileSize(photo.size), "fileSize");
 
   if (details.childElementCount > 0) panel.append(details);
 
@@ -208,11 +213,11 @@ export function renderInfo(
 
   const originalLabel = document.createElement("span");
   originalLabel.className = "gallery-action-label";
-  originalLabel.textContent = originalLoaded ? "已加载原图" : "加载原图";
+  originalLabel.textContent = originalLoaded ? v.originalLoaded : v.loadOriginal;
   if (originalLoaded) originalButton.setAttribute("aria-disabled", "true");
 
   const progress = document.createElement("progress");
-  progress.setAttribute("aria-label", "原图下载进度");
+  progress.setAttribute("aria-label", v.originalProgress);
   progress.max = 100;
   progress.value = 0;
   progress.hidden = true;
@@ -234,10 +239,10 @@ export function renderInfo(
   if (photo.location?.latitude != null && photo.location.longitude != null) {
     const footprints = document.createElement("a");
     footprints.className = "gallery-viewer-action gallery-viewer-source";
-    footprints.href = getFootprintsLocationUrl(photo.location.longitude, photo.location.latitude, photo.title, photo.filename);
+    footprints.href = localePath(lang, getFootprintsLocationUrl(photo.location.longitude, photo.location.latitude, photo.title, photo.filename));
     const footprintsLabel = document.createElement("span");
     footprintsLabel.className = "gallery-action-label";
-    footprintsLabel.textContent = "在足迹中查看";
+    footprintsLabel.textContent = v.viewInFootprints;
     footprints.append(createMetaIcon("location"), footprintsLabel);
     actions.append(footprints);
   }
@@ -251,7 +256,7 @@ export function renderInfo(
   const sourceLabel = document.createElement("span");
   sourceLabel.className = "gallery-action-label";
   sourceLabel.textContent = /^(?:https?:\/\/|\/)/i.test(photo.filename)
-    ? "查看图片来源" : "在 ZenGallery 中查看";
+    ? v.viewSource : v.viewInZenGallery;
 
   source.append(createMetaIcon("link"), sourceLabel);
   actions.append(source);
@@ -262,7 +267,7 @@ export function renderCaption(caption: HTMLElement, photo: GalleryPhoto): void {
   caption.replaceChildren();
 
   const title = document.createElement("h2");
-  title.textContent = photo.title ?? "Untitled";
+  title.textContent = photo.title ?? getClientUi().common.untitled;
   caption.append(title);
 
   if (photo.description) {
