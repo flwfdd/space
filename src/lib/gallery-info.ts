@@ -160,7 +160,7 @@ export function renderInfo(
       appendMetaRow(
         details,
         "经纬度",
-        `${photo.location.latitude.toFixed(5)}, ${photo.location.longitude.toFixed(5)}`,
+        `${photo.location.latitude}, ${photo.location.longitude}`,
         "coordinates",
       );
     }

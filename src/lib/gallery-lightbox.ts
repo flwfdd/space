@@ -66,6 +66,18 @@ export async function openGalleryLightbox(
   let dragPointerId: number | undefined;
   let suppressHandleClick = false;
   let stage: HTMLElement | undefined;
+
+  const revealPanel = (viewer: PhotoSwipe) => {
+    if (!panel || !infoVisible || panel.hidden || viewer.isDestroying) return;
+    panel.style.opacity = "1";
+    panel.style.transform = "none";
+    if (!prefersReducedMotion()) {
+      panelAnimation = panel.animate(
+        [{ opacity: 0, transform: desktopLayout.matches ? "translateX(20px)" : "translateY(16px)" }, { opacity: 1, transform: "none" }],
+        { duration: 220, delay: 120, easing: VIEWER_EASING, fill: "backwards" },
+      );
+    }
+  };
   const { lightbox, resetIdle } = await createImageViewer({
     mainClass: "gallery-pswp",
     dataSource: slides,
@@ -349,6 +361,7 @@ export async function openGalleryLightbox(
     });
 
     this.on("change", () => updateCurrentPhoto(this));
+    this.on("openingAnimationStart", () => revealPanel(this));
     this.on("afterInit", () => {
       const scrollElement = this.scrollWrap;
       if (!this.element || !scrollElement) return;
@@ -403,6 +416,10 @@ export async function openGalleryLightbox(
       panel.addEventListener("wheel", (event) => event.stopPropagation(), { passive: true });
       this.element.append(panel);
       setInfoVisibility(infoVisible, this, false);
+      if (infoVisible && !prefersReducedMotion()) {
+        panel.style.opacity = "0";
+        panel.style.transform = "translateX(20px)";
+      }
       desktopLayout.addEventListener("change", () => setInfoVisibility(infoVisible, this, false), { signal: listeners.signal });
       updateCurrentPhoto(this);
 

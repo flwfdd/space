@@ -1,13 +1,21 @@
 export const FOOTPRINT_RESOLUTION = 7;
 export const FOOTPRINT_LEVEL_COUNT = 8;
 
+function coordinateDecimals(value: number): number {
+  const match = /^-?\d+(?:\.(\d+))?$/.exec(String(value));
+  if (match) return match[1]?.length ?? 0;
+  return 6;
+}
+
+function getLocationZoom(longitude: number, latitude: number): number {
+  const precision = Math.min(coordinateDecimals(latitude), coordinateDecimals(longitude));
+  return Math.min(8, 3 + precision);
+}
+
 export function getFootprintsLocationUrl(longitude: number, latitude: number, label?: string, from?: string): string {
-  const decimals = (value: number) => (String(value).split(".")[1] ?? "").length;
-  const precision = Math.max(decimals(latitude), decimals(longitude));
-  const zoom = Math.min(8, Math.max(4.5, 2.5 + precision));
   const params = new URLSearchParams({
-    at: `${longitude.toFixed(5)},${latitude.toFixed(5)}`,
-    z: String(zoom),
+    at: `${longitude},${latitude}`,
+    z: String(getLocationZoom(longitude, latitude)),
   });
   if (label?.trim()) params.set("label", label.trim().slice(0, 60));
   if (from) params.set("from", from.split("?")[0].slice(0, 200));
@@ -30,7 +38,7 @@ export function parseFootprintsLocationTarget(search: string): FootprintsLocatio
   const [lng, lat] = parts.map(Number);
   if (!Number.isFinite(lng) || Math.abs(lng) > 180 || !Number.isFinite(lat) || Math.abs(lat) > 90) return undefined;
   const rawZoom = Number(params.get("z"));
-  const zoom = Number.isFinite(rawZoom) && rawZoom >= 2 && rawZoom <= 8.5 ? rawZoom : 6.5;
+  const zoom = Number.isFinite(rawZoom) && rawZoom >= 2 && rawZoom <= 8.5 ? rawZoom : getLocationZoom(lng, lat);
   const label = params.get("label")?.trim().slice(0, 60);
   const from = params.get("from")?.trim();
   const returnUrl = from ? `/gallery?photo=${encodeURIComponent(from)}` : undefined;
