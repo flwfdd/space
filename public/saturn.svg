@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-     width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title">
+     width="512" height="512" viewBox="64 64 512 512" role="img" aria-labelledby="title">
   <title id="title">蓝色同心圆中的橙色环状行星</title>
 
   <defs>
@@ -13,7 +13,6 @@
     </clipPath>
   </defs>
 
-  <rect width="640" height="640" fill="#00576b"/>
   <g id="blue-rings">
     <circle cx="320" cy="320" r="256" fill="#0f7c99"/>
     <circle cx="320" cy="320" r="224" fill="#2695b3"/>
