@@ -153,7 +153,7 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
   const viewportPadding = () => {
     if (wideScreen.matches) {
       return { left: intro.offsetLeft + intro.offsetWidth + 24,
-        right: container.clientWidth - bottomPanel.offsetLeft + 24, top: 24, bottom: 24 };
+        right: container.clientWidth - bottomPanel.offsetLeft + 24, top: 64, bottom: 24 };
     }
     return { left: 0, right: 0,
       top: intro.offsetTop + intro.offsetHeight + 16,

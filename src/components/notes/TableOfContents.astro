@@ -24,9 +24,7 @@ const { headings = [] } = Astro.props;
                 href={`#${heading.slug}`}
                 data-heading-id={heading.slug}
                 class={`
-                  toc-link block rounded-md px-2 py-1
-                  hover:bg-[var(--color-list-hover)]
-                  transition-colors duration-100
+                  toc-link hover-pop block rounded-md px-2 py-1
                   ${heading.depth === 1 && "text-base mt-2"}
                   ${heading.depth === 2 && "ml-3 text-base mt-2"}
                   ${heading.depth === 3 && "ml-6 text-sm mt-1"}

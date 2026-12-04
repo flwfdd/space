@@ -31,13 +31,13 @@ Obsidian Markdown
 
 `src/layouts/Layout.astro` 提供页面元信息、主题初始化和整体布局。`NotesLayout.astro` 增加笔记目录、大纲及移动端抽屉。
 
-`Layout.astro` 的 `immersive` 选项为足迹页提供全宽主区域，全站吸顶毛玻璃导航、字体、设计 token 与波浪页脚保持一致。该选项不定义独立主题。足迹地图按需加载 MapLibre，空间数据在本地跨年聚合为 r7 并分级封顶，不公开位置对应的年份；页面横屏为全幅地球配左右半透明悬浮信息栏（左标题统计、右大洲旗帜与年度横向条形图），竖屏为上下流式布局。`footprints-globe.ts` 封装地球并暴露国家高亮与相机移动接口，`country-matrix.ts` 将手动维护的国家图鉴（`src/data/footprints.ts`）与该接口解耦连接。`footprints-basemap.ts` 在本地地球可用后增加 VersaTiles 的矢量底图与按需地形，远程服务不可用时保留本地轮廓；导入、地理资源和发布说明见 [footprints.md](footprints.md)。
+全站导航统一为吸顶纯色半透明毛玻璃（55% 底色 + `blur(16px) saturate(1.2)`，无渐变与页面特例）。`Layout.astro` 的 `immersive` 选项为足迹页提供全宽主区域，地球容器以 `margin-top: -4rem` 与 `100svh` 延伸至导航背后透出地图纹理，字体、设计 token 与波浪页脚保持一致。该选项不定义独立主题。足迹地图按需加载 MapLibre，空间数据在本地跨年聚合为 r7 并分级封顶，不公开位置对应的年份；页面横屏为全幅地球配左右半透明悬浮信息栏（左标题统计、右大洲旗帜与年度横向条形图），竖屏为上下流式布局。`footprints-globe.ts` 封装地球并暴露国家高亮与相机移动接口，`country-matrix.ts` 将手动维护的国家图鉴（`src/data/footprints.ts`）与该接口解耦连接。`footprints-basemap.ts` 在本地地球可用后增加 VersaTiles 的矢量底图与按需地形，远程服务不可用时保留本地轮廓；导入、地理资源和发布说明见 [footprints.md](footprints.md)。
 
 ## 客户端交互
 
 项目不设置全局 hydration 框架，交互使用原生浏览器能力：
 
-- `MobileNav.astro`：Header 移动端导航，使用全屏 `<dialog>` 配合 `::backdrop` 磨砂玻璃层（38% 底色 + `blur(20px) saturate(1.4)`，退出时文字先淡出、玻璃再平滑退晕以避免闪帧），菜单文字在屏幕中央依次上浮浮现并标出当前页，支持点击空白处、Esc、右上角关闭按钮、背景滚动锁定和桌面尺寸自动关闭。
+- `MobileNav.astro`：Header 移动端导航，使用全屏 `<dialog>` 配合 `::backdrop` 磨砂玻璃层（56% 底色 + `blur(24px) saturate(0.85)` 压弱背景干扰，退出时文字先淡出、玻璃再平滑退晕以避免闪帧），菜单项（图标 + 文字，图标以 `oklab` 调和主色与文字色保证对比度）在屏幕中央依次上浮浮现并标出当前页，支持点击空白处、Esc、右上角关闭按钮、背景滚动锁定和桌面尺寸自动关闭。
 - `Drawer.astro`：笔记目录与大纲的侧边 `<dialog>` 抽屉，统一处理 Escape、遮罩、焦点、关闭按钮和背景滚动。`showHeader={false}` 隐藏标题栏和分隔线，关闭按钮悬浮在右上角。
 - `NoteTree.astro`：递归渲染目录树，使用 `<details>` 展开文件夹，不需要目录脚本。
 - `Time.astro`：输出语义化 `<time>`，静态内容按 `Asia/Shanghai` 兜底，随后由浏览器按客户端时区更新。
@@ -46,7 +46,7 @@ Obsidian Markdown
 - `media-preview.ts`：统一处理正文图片和 Mermaid 的点击及键盘预览入口；`media-lightbox.ts` 在首次点击时加载 PhotoSwipe，复用现有图片和渲染后的 SVG。
 - `image-viewer.ts`：Gallery 与笔记共用的 PhotoSwipe 基础层，统一开合动画、缩略图交接、缩放按钮、控件自动隐藏和焦点保护；`image-viewer-launch.ts` 合并加载期间的重复点击，两个入口只负责收集各自的数据与专用界面。
 - `gallery-client.ts`：只在 Gallery 页面绑定照片入口，首次点击加载 PhotoSwipe；加载过程中合并重复点击，避免跳转到原图。照片墙保留图片比例，悬停或键盘聚焦时只将裁切框内的图片放大至 101.5%，外框保持不变，并显示标题、简介、地点和标签，日期位于右下角；按下时保留轻微缩小反馈。
-- `gallery-lightbox.ts`：查看器用中清图作占位、高清图作正式内容，舞台四周不留白（仅桌面信息栏展开时预留右侧栏宽），以 `contain` 让图片长边贴满可用舞台边缘且完整不裁切；「加载原图」的原生 `<progress>` 内嵌于按钮底层，下载时自左向右填充；带经纬度的照片可通过信息面板底部「在足迹中查看」按钮跳转到 `/footprints?at=...` 查看拍摄地，点击青色涟漪定位针可跳回 `/gallery?photo=...` 并自动打开该照片。宽度至少 800px 且横屏时，信息默认展开为右侧栏；其他尺寸使用可下拉关闭的底部抽屉。竖屏展开时，图片、控件和左下信息在同一层同步上移并缩小，背景保持铺满。面板动画从当前画面继续，图片布局动画将屏幕坐标换算到 PhotoSwipe 的缩放坐标，拖动把手直接跟随指针；旋转屏幕会清除旧方向的动画。面板关闭后将焦点还给信息按钮。
+- `gallery-lightbox.ts`：查看器用中清图作占位、高清图作正式内容，舞台四周不留白（仅桌面信息栏展开时预留右侧栏宽），以 `contain` 让图片长边贴满可用舞台边缘且完整不裁切；「加载原图」的原生 `<progress>` 内嵌于按钮底层，下载时自左向右填充；带经纬度的照片可通过信息面板底部「在足迹中查看」按钮跳转到 `/footprints?at=...` 查看拍摄地，点击青色涟漪定位针可跳回 `/gallery?photo=...` 并自动打开该照片。宽度至少 800px 且横屏时，信息默认展开为右侧栏（开场先预留栏位让照片直接飞向落点，照片起飞约 120ms 后信息栏以 220ms 交叠滑入，与照片几乎同时落定）；其他尺寸使用可下拉关闭的底部抽屉。竖屏展开时，图片、控件和左下信息在同一层同步上移并缩小，背景保持铺满。面板动画从当前画面继续，图片布局动画将屏幕坐标换算到 PhotoSwipe 的缩放坐标，拖动把手直接跟随指针；旋转屏幕会清除旧方向的动画。面板关闭后将焦点还给信息按钮。
 - Gallery 和笔记图片展开为 320ms，收回为 400ms，两者共用 `cubic-bezier(0.1, 1, 0.2, 1)` 强减速曲线：起步迅速完成大部分位移，随后缓慢落位，无过冲或回弹。展开时复用缩略图作占位，临时隐藏下方原图，避免出现两份图片；收回时同样隐藏原图，结束后恢复。Gallery 以固定裁切框测量缩略图位置，竖屏收回坐标包含舞台缩放和位移，背景用当前照片双层交叉淡化。减少动态效果时停用动画。无操作时隐藏控件和 Gallery 左下信息，键盘聚焦的控件保持可见。
 - `gallery-info.ts` 负责照片说明、元数据和原图按钮的 DOM 渲染。原图通过流式 `fetch` 加载并显示下载进度，切图或关闭时用 `AbortController` 取消未完成请求。图片解码成功后通过 `refreshSlideContent` 更新内容和真实尺寸，并保留当前缩放与位置；同一张照片只更新图片和按钮状态，保留信息面板、焦点及背景。已加载原图的对象 URL 在本次查看期间持续有效，查看器销毁时统一释放，同时取消监听器和计时器。
 
@@ -65,10 +65,10 @@ type NoteNode =
 ## 样式与静态资源
 
 - Tailwind CSS v4 通过 `@tailwindcss/vite` 接入，配置入口为 `src/styles/global.css`。
-- `src/styles/design.css` 定义语义色、表面、文字、边线、基础组件和 Markdown 正文样式。`heading-1`、`heading-2` 等通用类可全局复用，Gallery 与 Projects 共用只含大标题的 `.page-intro` 页头，`.prose` 规则仅作用于 Markdown 正文。`src/data/notes/设计系统.md` 是面向使用者与 Agent 的设计规范，示例使用同一套样式。
-- `src/styles/projects.css` 只由 Projects 页面导入，数据维护在 `src/data/projects.ts`（仅收录原创公开项目，按开始年份从新到旧排列），整页为纯静态 HTML/CSS：上半部分为 `featuredProjects` 整卡展台，下半部分为 `projectGroups` 分组货架；两者默认无底色，悬停或聚焦时共用 `--color-list-hover` 淡青底色（65% 不透明度）带轻微回弹渐显，标题文字不变色，货架图标从去饱和恢复主题色。标题链接通过 `::after` 覆盖整张卡片，独立的源码链接置于上层。`src/lib/project-stars.ts` 在构建时从 GitHub REST API 并发读取 Star 数并静态写入页面（`github` 字段填单仓库则取该仓库 Star，填组织或用户则汇总其前 100 个公开非 fork 仓库的 Star；未填 `github` 时自动识别 GitHub `href`；支持可选的 `GITHUB_TOKEN` 环境变量提高限额，请求失败或超时时自动省略 Star，不阻塞构建）。精选卡片可通过 `links` 追加桌面版等独立入口。
-- 站点入口统一维护在 `src/data/navigation.ts`（`siteMenus`）：桌面端顶部导航全部显示为带 `aria-label` 与悬停提示的图标按钮，首页同心圆下方显示中文文字入口，`md`（768px）以下顶部切换为全屏毛玻璃菜单（菜单内始终显示中文文字）。
-- `src/styles/gallery.css` 只由 Gallery 页面导入，包含照片墙和查看器样式，复用全站设计 token。
+- `src/styles/design.css` 定义语义色、表面、文字、边线、基础组件和 Markdown 正文样式。`heading-1`、`heading-2` 等通用类可全局复用，Gallery 与 Projects 共用只含大标题的 `.page-intro` 页头；`.hover-pop` 为列表与卡片提供统一的 `--color-list-hover` 回弹渐显背景（320ms，85% 不透明度，从 0.955 倍弹出），用于项目展台、项目货架、笔记目录、大纲和最近更新列表，`.prose` 规则仅作用于 Markdown 正文。`src/data/notes/设计系统.md` 是面向使用者与 Agent 的设计规范，示例使用同一套样式。
+- `src/styles/projects.css` 只由 Projects 页面导入，数据维护在 `src/data/projects.ts`（仅收录原创公开项目，按开始年份从新到旧排列），整页为纯静态 HTML/CSS：上半部分为 `featuredProjects` 整卡展台，下半部分为 `projectGroups` 分组货架；两者均复用全局 `.hover-pop` 悬停回弹渐显背景，标题文字不变色，货架图标从去饱和恢复主题色。标题链接通过 `::after` 覆盖整张卡片，独立的源码链接置于上层。`src/lib/project-stars.ts` 在构建时从 GitHub REST API 并发读取 Star 数并静态写入页面（`github` 字段填单仓库则取该仓库 Star，填数组则将多个关联仓库的 Star 累加（按钮指向首个仓库），填组织或用户则汇总其前 100 个公开非 fork 仓库的 Star；未填 `github` 时自动识别 GitHub `href`；结果缓存于 `node_modules/.cache/project-stars.json`（有效期 6 小时，不提交仓库），有效期内构建与本地刷新不重复请求；遇到匿名限流（60 次/小时/IP）或超时时回退到上次缓存值并输出警告，无缓存时才省略 Star。支持可选的 `GITHUB_TOKEN` 环境变量将限额提升至 5000 次/小时）。精选卡片可通过 `links` 追加桌面版等独立入口。
+- 站点入口统一维护在 `src/data/navigation.ts`（`siteMenus`）：桌面端顶部导航平时只显示图标，悬停或键盘聚焦时按字数精确过渡 `inline-size`（`calc(var(--chars) * 1em + 0.875rem)`），使相邻项切换时宽度严格此消彼长、左侧按钮不抖动，并标出当前页（`aria-current="page"`）；`<li>` 用内边距保留视觉间距且命中区域无缝相接。首页同心圆下方显示中文文字入口；`md`（768px）以下顶部切换为全屏毛玻璃菜单，菜单项为「调和色图标 + 中文文字」。
+- `src/styles/gallery.css` 只由 Gallery 页面导入，包含照片墙和查看器样式；界面元素（遮罩、信息栏、参数标签、徽标与操作按钮）统一采用中性灰白与磨砂质感，背景模糊层降低饱和度，避免抢占照片本身色彩，仅键盘焦点环与链接悬停保留主题青色。
 - `src/styles/image-viewer.css` 随共用查看器按需加载，统一控件外观与过渡；`media-lightbox.css` 仅负责笔记预览的页面模糊背景。
 - `MarkdownContent.astro` 负责正文容器、复制按钮和媒体预览初始化。
 - `public/` 中的文件原样复制到构建产物，小型 SVG 同时作为 `astro-icon` 的本地图标。

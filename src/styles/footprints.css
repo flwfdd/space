@@ -12,8 +12,9 @@
   --footprints-terrain-highlight: transparent;
   position: relative;
   width: 100%;
-  height: calc(100svh - 72px);
+  height: 100svh;
   min-height: 580px;
+  margin-top: -4rem;
   overflow: hidden;
   background: var(--color-surface);
   color: var(--color-text);
@@ -28,17 +29,17 @@
   --footprints-terrain-highlight: color-mix(in srgb, var(--color-primary) 3%, transparent);
 }
 
-.footprints::before, .footprints::after {
+.footprints::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
+  bottom: 0;
   z-index: 1;
   height: 5.5rem;
+  background: linear-gradient(to top, var(--color-surface), transparent);
   pointer-events: none;
 }
-.footprints::before { top: 0; background: linear-gradient(to bottom, var(--color-surface), transparent); }
-.footprints::after { bottom: 0; background: linear-gradient(to top, var(--color-surface), transparent); }
 
 .footprints-intro, .footprints-bottom {
   position: absolute;
@@ -53,7 +54,7 @@
 .footprints-bottom:is(:hover, :focus-within) { opacity: 1; }
 
 .footprints-intro {
-  top: 1.25rem;
+  top: 5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -167,7 +168,7 @@
 /* Landscape: title rail on the left, flags + chart rail on the right. */
 @media (min-width: 900px) {
   .footprints-intro {
-    top: 12%;
+    top: max(5.5rem, 12%);
     right: auto;
     flex-direction: column;
     align-items: flex-start;

@@ -430,6 +430,42 @@ select.field {
   color: var(--color-accent);
 }
 
+.hover-pop {
+  position: relative;
+  isolation: isolate;
+}
+
+.hover-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-list-hover);
+  opacity: 0;
+  scale: 0.955;
+  transition: opacity 130ms ease-in, scale 160ms ease-in;
+  pointer-events: none;
+}
+
+.hover-pop:is(:hover, :focus-within)::before {
+  opacity: 0.85;
+  scale: 1;
+  transition: opacity 140ms ease-out, scale 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hover-pop:is(:hover, :focus-within)::before {
+    transition: opacity 160ms ease-out, scale 320ms linear(0, 0.5 16%, 1.065 36%, 0.988 56%, 1.008 76%, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-pop::before {
+    transition: none;
+  }
+}
+
 .demo-row {
   display: flex;
   flex-wrap: wrap;

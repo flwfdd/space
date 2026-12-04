@@ -4,9 +4,10 @@ import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
 import { siteMenus } from "@/data/navigation";
 import { Icon } from "astro-icon/components";
 const { class: className = "" } = Astro.props;
+const pathname = Astro.url.pathname;
 ---
 
-<header class={`site-header w-full px-6 pt-3 pb-5 ${className}`}>
+<header class={`site-header w-full px-6 py-3 ${className}`}>
   <nav class="max-w-6xl mx-auto flex items-center justify-between" aria-label="主导航">
     <div class="flex items-center space-x-2">
       <ThemeToggle />
@@ -14,18 +15,22 @@ const { class: className = "" } = Astro.props;
     </div>
 
     <div class="hidden md:flex items-center space-x-2">
-      <ul class="flex space-x-1">
+      <ul class="flex">
         {
           siteMenus.map((menu) => (
-            <li>
+            <li class="nav-item px-0.5" style={`--chars: ${menu.name.length}`}>
               <a
                 href={menu.href}
                 data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
-                class="btn btn-ghost btn-icon size-10"
-                aria-label={menu.name}
-                title={menu.name}
+                class="nav-link btn btn-ghost"
+                aria-current={menu.href !== "/" && pathname.startsWith(menu.href) ? "page" : undefined}
               >
-                <Icon name={menu.icon} class="size-5" aria-hidden="true" />
+                <span class="nav-icon">
+                  <Icon name={menu.icon} class="size-5" aria-hidden="true" />
+                </span>
+                <span class="nav-label">
+                  <span class="nav-label-text">{menu.name}</span>
+                </span>
               </a>
             </li>
           ))
@@ -42,15 +47,59 @@ const { class: className = "" } = Astro.props;
     position: sticky;
     top: 0;
     z-index: 30;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-surface) 82%, transparent) 0%,
-      color-mix(in srgb, var(--color-surface) 55%, transparent) 70%,
-      transparent 100%
-    );
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+    background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .nav-link {
+    height: 2.5rem;
+    padding: 0;
+    gap: 0;
+  }
+
+  .nav-item:hover .nav-link,
+  .nav-link[aria-current="page"] {
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--color-primary);
+  }
+
+  .nav-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .nav-label {
+    inline-size: 0;
+    overflow: clip;
+    transition: inline-size 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-label-text {
+    display: block;
+    padding-inline-end: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -4px 0;
+    transition: opacity 160ms ease-out, translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-item:is(:hover, :focus-within) .nav-label {
+    inline-size: calc(var(--chars, 2) * 1em + 0.875rem);
+  }
+
+  .nav-item:is(:hover, :focus-within) .nav-label-text {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-label,
+    .nav-label-text {
+      transition: none;
+    }
   }
 </style>
