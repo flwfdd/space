@@ -23,6 +23,7 @@ Obsidian Markdown
 | --- | --- | --- |
 | `/` | `src/pages/index.astro` | 首页 |
 | `/about` | `src/pages/about.astro` | 关于页 |
+| `/projects` | `src/pages/projects.astro` | 精选项目展台与分组项目索引 |
 | `/gallery` | `src/pages/gallery.astro` | 照片墙与照片查看器 |
 | `/footprints` | `src/pages/footprints.astro` | 全历史足迹地球、国家图鉴与年度汇总 |
 | `/notes` | `src/pages/notes/index.astro` | 按更新时间排序的笔记列表 |
@@ -64,7 +65,9 @@ type NoteNode =
 ## 样式与静态资源
 
 - Tailwind CSS v4 通过 `@tailwindcss/vite` 接入，配置入口为 `src/styles/global.css`。
-- `src/styles/design.css` 定义语义色、表面、文字、边线、基础组件和 Markdown 正文样式。`heading-1`、`heading-2` 等通用类可全局复用，`.prose` 规则仅作用于 Markdown 正文。`src/data/notes/设计系统.md` 是面向使用者与 Agent 的设计规范，示例使用同一套样式。
+- `src/styles/design.css` 定义语义色、表面、文字、边线、基础组件和 Markdown 正文样式。`heading-1`、`heading-2` 等通用类可全局复用，Gallery 与 Projects 共用只含大标题的 `.page-intro` 页头，`.prose` 规则仅作用于 Markdown 正文。`src/data/notes/设计系统.md` 是面向使用者与 Agent 的设计规范，示例使用同一套样式。
+- `src/styles/projects.css` 只由 Projects 页面导入，数据维护在 `src/data/projects.ts`（仅收录原创公开项目，按开始年份从新到旧排列），整页为纯静态 HTML/CSS：上半部分为 `featuredProjects` 整卡展台，下半部分为 `projectGroups` 分组货架；两者默认无底色，悬停或聚焦时共用 `--color-list-hover` 淡青底色（65% 不透明度）带轻微回弹渐显，标题文字不变色，货架图标从去饱和恢复主题色。标题链接通过 `::after` 覆盖整张卡片，独立的源码链接置于上层。`src/lib/project-stars.ts` 在构建时从 GitHub REST API 并发读取 Star 数并静态写入页面（`github` 字段填单仓库则取该仓库 Star，填组织或用户则汇总其前 100 个公开非 fork 仓库的 Star；未填 `github` 时自动识别 GitHub `href`；支持可选的 `GITHUB_TOKEN` 环境变量提高限额，请求失败或超时时自动省略 Star，不阻塞构建）。精选卡片可通过 `links` 追加桌面版等独立入口。
+- 站点入口统一维护在 `src/data/navigation.ts`（`siteMenus`）：桌面端顶部导航全部显示为带 `aria-label` 与悬停提示的图标按钮，首页同心圆下方显示中文文字入口，`md`（768px）以下顶部切换为全屏毛玻璃菜单（菜单内始终显示中文文字）。
 - `src/styles/gallery.css` 只由 Gallery 页面导入，包含照片墙和查看器样式，复用全站设计 token。
 - `src/styles/image-viewer.css` 随共用查看器按需加载，统一控件外观与过渡；`media-lightbox.css` 仅负责笔记预览的页面模糊背景。
 - `MarkdownContent.astro` 负责正文容器、复制按钮和媒体预览初始化。

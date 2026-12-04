@@ -1,15 +1,9 @@
 ---
 import MobileNav from "@/components/layouts/MobileNav.astro";
 import ThemeToggle from "@/components/layouts/ThemeToggle.astro";
+import { siteMenus } from "@/data/navigation";
+import { Icon } from "astro-icon/components";
 const { class: className = "" } = Astro.props;
-
-const menus = [
-  { name: "笔记", href: "/notes" },
-  { name: "Gallery", href: "/gallery" },
-  { name: "足迹", href: "/footprints" },
-  { name: "博客", href: "https://blog.flwfdd.xyz" },
-  { name: "关于", href: "/about" },
-];
 ---
 
 <header class={`site-header w-full px-6 pt-3 pb-5 ${className}`}>
@@ -19,17 +13,19 @@ const menus = [
       <a href="/" class="text-2xl font-bold">flwfdd'Space</a>
     </div>
 
-    <div class="hidden sm:flex items-center space-x-2">
-      <ul class="flex space-x-2">
+    <div class="hidden md:flex items-center space-x-2">
+      <ul class="flex space-x-1">
         {
-          menus.map((menu) => (
+          siteMenus.map((menu) => (
             <li>
               <a
                 href={menu.href}
                 data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
-                class="btn btn-ghost"
+                class="btn btn-ghost btn-icon size-10"
+                aria-label={menu.name}
+                title={menu.name}
               >
-                {menu.name}
+                <Icon name={menu.icon} class="size-5" aria-hidden="true" />
               </a>
             </li>
           ))
@@ -37,7 +33,7 @@ const menus = [
       </ul>
     </div>
 
-    <MobileNav id="mobile-menu" label="导航菜单" triggerLabel="打开菜单" menus={menus} class="sm:hidden" />
+    <MobileNav id="mobile-menu" label="导航菜单" triggerLabel="打开菜单" menus={siteMenus} class="md:hidden" />
   </nav>
 </header>
 

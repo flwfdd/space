@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { siteMenus } from "@/data/navigation";
 ---
 
 <Layout>
@@ -46,6 +47,20 @@ import Layout from "@/layouts/Layout.astro";
       范滇东的美丽新世界
     </div>
   </div>
+
+  <nav class="mt-10 mb-16 flex flex-wrap items-center justify-center gap-2 sm:gap-3" aria-label="站内导航">
+    {
+      siteMenus.map((menu) => (
+        <a
+          href={menu.href}
+          data-astro-prefetch={menu.href === "/footprints" ? "false" : undefined}
+          class="btn btn-ghost"
+        >
+          {menu.name}
+        </a>
+      ))
+    }
+  </nav>
 
   <!-- 动画变为线性 -->
   <style>

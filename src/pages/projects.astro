@@ -1,0 +1,128 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { featuredProjects, projectGroups, type Project } from "@/data/projects";
+import { fetchGitHubStars, formatStarCount, getGitHubTarget } from "@/lib/project-stars";
+import { Icon } from "astro-icon/components";
+import "@/styles/projects.css";
+
+const stars = await fetchGitHubStars([...featuredProjects, ...projectGroups.flatMap((group) => group.projects)]);
+
+function linkProps(href: string) {
+  return /^https?:\/\//.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
+}
+
+function getStars(project: Project) {
+  const target = getGitHubTarget(project);
+  return target === undefined ? undefined : stars.get(target.slug);
+}
+---
+
+<Layout title="项目 - flwfdd'space" description="做过的东西，和正在折腾的实验。">
+  <div class="projects-page">
+    <header class="page-intro">
+      <h1>项目<span>。</span></h1>
+    </header>
+
+    <section class="projects-featured" aria-label="精选项目">
+      {
+        featuredProjects.map((project, index) => {
+          const starCount = getStars(project);
+          const github = getGitHubTarget(project);
+          return (
+            <article class="project-feature">
+              <div class="project-stage">
+                {project.image ? (
+                  <img
+                    src={project.image.src}
+                    alt={project.image.alt}
+                    width={project.image.width}
+                    height={project.image.height}
+                    class={project.image.kind === "cover" ? "project-stage-cover" : "project-stage-logo"}
+                    loading={index < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                ) : (
+                  <Icon name={project.icon} class="project-stage-logo" aria-hidden="true" />
+                )}
+              </div>
+
+              <header class="project-feature-header">
+                <h2>
+                  <a href={project.href} class="project-feature-link" {...linkProps(project.href)}>
+                    {project.name}
+                  </a>
+                </h2>
+                <span class="project-meta">
+                  {starCount !== undefined && (
+                    <span class="project-stars">
+                      <Icon name="mdi:star-outline" aria-hidden="true" />
+                      {formatStarCount(starCount)}
+                    </span>
+                  )}
+                  {project.period && <span>{project.period}</span>}
+                </span>
+              </header>
+
+              <p class="project-feature-description">{project.description}</p>
+
+              {(project.github || project.links?.length) && (
+                <footer class="project-feature-actions">
+                  {project.github && (
+                    <a href={project.github} class="btn btn-ghost" {...linkProps(project.github)}>
+                      <Icon name="mdi:github" aria-hidden="true" />
+                      <span>{github?.kind === "owner" ? "开源组织" : "源码"}</span>
+                    </a>
+                  )}
+                  {project.links?.map((link) => (
+                    <a href={link.href} class="btn btn-ghost" {...linkProps(link.href)}>
+                      {link.icon && <Icon name={link.icon} aria-hidden="true" />}
+                      <span>{link.label}</span>
+                    </a>
+                  ))}
+                </footer>
+              )}
+            </article>
+          );
+        })
+      }
+    </section>
+
+    <div class="project-groups">
+      {
+        projectGroups.map((group) => (
+          <section class="project-group">
+            <header class="project-group-header">
+              <h2>{group.title}</h2>
+            </header>
+
+            <ul class="project-shelf">
+              {group.projects.map((project) => {
+                const starCount = getStars(project);
+                return (
+                  <li class="project-shelf-item">
+                    <span class="project-shelf-icon" aria-hidden="true">
+                      <Icon name={project.icon} />
+                    </span>
+                    <a href={project.href} class="project-shelf-link" {...linkProps(project.href)}>
+                      <span class="project-shelf-title">
+                        <span>{project.name}</span>
+                        {starCount !== undefined && (
+                          <span class="project-stars">
+                            <Icon name="mdi:star-outline" aria-hidden="true" />
+                            {formatStarCount(starCount)}
+                          </span>
+                        )}
+                        {project.period && <span class="project-shelf-period">{project.period}</span>}
+                      </span>
+                      <span class="project-shelf-description">{project.description}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Layout>

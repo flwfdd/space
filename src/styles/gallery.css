@@ -2,54 +2,8 @@
   padding: 1.5rem 0 5rem;
 }
 
-.gallery-intro {
-  max-width: 42rem;
-  margin: 0 auto 3.5rem;
-  text-align: center;
-}
-
-.gallery-kicker,
-.gallery-count,
 .gallery-card-date {
   font-family: var(--font-sans);
-}
-
-.gallery-kicker {
-  margin: 0 0 0.85rem;
-  color: var(--color-primary);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-}
-
-.gallery-heading-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.85rem;
-}
-
-.gallery-heading-row h1 {
-  margin: 0;
-  color: var(--color-text);
-  font-family: var(--font-serif);
-  font-size: clamp(2.6rem, 7vw, 4.75rem);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 1;
-}
-
-.gallery-count {
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.gallery-lede {
-  margin: 1rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.95rem;
 }
 
 .gallery-grid {

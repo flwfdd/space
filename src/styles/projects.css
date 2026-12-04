@@ -1,0 +1,299 @@
+.projects-page {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-block: 1.5rem 5rem;
+}
+
+.projects-featured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.75rem;
+  margin-block-end: 4.5rem;
+}
+
+.project-feature,
+.project-shelf-item {
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+}
+
+.project-feature {
+  padding: 0.85rem 0.85rem 1.15rem;
+  border-radius: 1.25rem;
+}
+
+.project-feature::before,
+.project-shelf-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-list-hover);
+  opacity: 0;
+  scale: 0.975;
+  transition: opacity 160ms ease-in, scale 200ms ease-in;
+  pointer-events: none;
+}
+
+.project-feature:hover::before,
+.project-feature:focus-within::before,
+.project-shelf-item:hover::before,
+.project-shelf-item:focus-within::before {
+  opacity: 0.65;
+  scale: 1;
+  transition: opacity 160ms ease-out, scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-feature:hover::before,
+  .project-feature:focus-within::before,
+  .project-shelf-item:hover::before,
+  .project-shelf-item:focus-within::before {
+    transition: opacity 180ms ease-out, scale 340ms linear(0, 0.55 18%, 1.03 38%, 0.992 58%, 1.004 78%, 1);
+  }
+}
+
+.project-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+  border-radius: 0.85rem;
+}
+
+.project-stage-cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.project-stage-logo {
+  display: block;
+  inline-size: clamp(5.5rem, 26%, 7rem);
+  block-size: auto;
+  filter: drop-shadow(0 6px 14px rgb(0 22 28 / 8%));
+}
+
+.project-feature-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 1rem;
+  padding-inline: 0.35rem;
+}
+
+.project-feature-header h2 {
+  min-inline-size: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.project-feature-link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.project-feature-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.project-feature-link:focus-visible {
+  outline: none;
+}
+
+.project-feature:has(.project-feature-link:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.project-feature-actions a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.project-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 0.55rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.project-stars {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.project-stars svg {
+  display: inline-block;
+  inline-size: 0.88em;
+  block-size: 0.88em;
+  margin-inline-end: 0.12em;
+  color: var(--color-accent);
+  vertical-align: calc(0.5cap - 0.44em - 0.02em);
+}
+
+.project-feature-description {
+  margin: 0.4rem 0 0;
+  padding-inline: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.project-feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-start: 0.85rem;
+  padding-inline: 0.15rem;
+}
+
+.project-feature-actions a {
+  position: relative;
+  z-index: 1;
+}
+
+.project-feature-actions svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.project-groups {
+  display: grid;
+  gap: 3rem;
+}
+
+.project-group-header {
+  margin-block-end: 1rem;
+  padding-block-end: 0.65rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+.project-group-header h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.project-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-shelf-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.85rem;
+}
+
+.project-shelf-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-block-start: 0.05rem;
+  color: var(--color-primary);
+  filter: saturate(0);
+  opacity: 0.6;
+  transition: filter 160ms ease, opacity 160ms ease;
+}
+
+.project-shelf-icon svg {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+}
+
+.project-shelf-item:hover .project-shelf-icon,
+.project-shelf-item:focus-within .project-shelf-icon {
+  filter: saturate(1);
+  opacity: 1;
+}
+
+.project-shelf-link {
+  flex: 1;
+  min-inline-size: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-shelf-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.project-shelf-link:focus-visible {
+  outline: none;
+}
+
+.project-shelf-link:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.project-shelf-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.project-shelf-period {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.project-shelf-description {
+  display: block;
+  margin-block-start: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-feature::before,
+  .project-shelf-item::before,
+  .project-shelf-icon {
+    transition: none;
+  }
+}

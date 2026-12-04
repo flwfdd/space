@@ -49,7 +49,7 @@ const pathname = Astro.url.pathname;
 <script>
   document.querySelectorAll<HTMLDialogElement>("dialog[data-mobile-nav]").forEach((dialog) => {
     const trigger = document.getElementById(`${dialog.id}-trigger`);
-    const desktop = matchMedia("(min-width: 640px)");
+    const desktop = matchMedia("(min-width: 768px)");
     let previousOverflow = "";
     let closing = false;
 
