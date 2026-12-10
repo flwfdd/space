@@ -40,7 +40,7 @@ const pathname = Astro.url.pathname;
         <a
           href={menu.href}
           data-astro-prefetch={menu.key === "footprints" ? "false" : undefined}
-          class="mobile-nav-link"
+          class="mobile-nav-link hover-pop"
           style={`--i: ${index}`}
           aria-current={menu.key !== "blog" && pathname.startsWith(menu.href) ? "page" : undefined}
         >
@@ -192,7 +192,6 @@ const pathname = Astro.url.pathname;
   }
 
   .mobile-nav-link[aria-current="page"] { color: var(--color-primary); }
-  .mobile-nav-link:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-primary); }
   .mobile-nav-link:active { transform: scale(0.96); }
   .mobile-nav-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 

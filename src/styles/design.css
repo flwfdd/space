@@ -124,12 +124,13 @@
   background: transparent;
   color: var(--color-text);
   box-shadow: none;
+  transition: color 100ms ease-out, transform 120ms ease-out;
 }
 
-.btn-ghost:hover {
+.btn-ghost:is(:hover, :focus-visible) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-  color: var(--color-primary);
+  background: transparent;
+  color: var(--color-text);
 }
 
 .btn:disabled {
@@ -430,12 +431,14 @@ select.field {
   color: var(--color-accent);
 }
 
-.hover-pop {
+.hover-pop,
+.btn-ghost {
   position: relative;
   isolation: isolate;
 }
 
-.hover-pop::before {
+.hover-pop::before,
+.btn-ghost::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -448,21 +451,91 @@ select.field {
   pointer-events: none;
 }
 
-.hover-pop:is(:hover, :focus-within)::before {
+.hover-pop:is(:hover, :focus-within)::before,
+.btn-ghost:is(:hover, :focus-visible)::before {
   opacity: 0.85;
   scale: 1;
   transition: opacity 140ms ease-out, scale 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hover-pop:is(:hover, :focus-within)::before {
+  .hover-pop:is(:hover, :focus-within)::before,
+  .btn-ghost:is(:hover, :focus-visible)::before {
     transition: opacity 160ms ease-out, scale 320ms linear(0, 0.5 16%, 1.065 36%, 0.988 56%, 1.008 76%, 1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hover-pop::before {
+  .hover-pop::before,
+  .btn-ghost::before {
     transition: none;
+  }
+}
+
+.orbit-loader {
+  --orbit-swell: 0.82;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 3.75rem;
+  block-size: 3.75rem;
+}
+
+.orbit-loader i {
+  position: absolute;
+  border-radius: 50%;
+  animation: orbit-breathe 3s ease-in-out infinite;
+}
+
+.orbit-loader i:nth-child(1) {
+  inline-size: 100%;
+  block-size: 100%;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  animation-duration: 3.6s;
+}
+
+.orbit-loader i:nth-child(2) {
+  inline-size: 68%;
+  block-size: 68%;
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  animation-duration: 2.4s;
+}
+
+.orbit-loader i:nth-child(3) {
+  inline-size: 38%;
+  block-size: 38%;
+  background: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  animation-duration: 1.8s;
+}
+
+.orbit-loader::after {
+  content: "";
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-primary) 40%, transparent);
+  animation: orbit-core 1.8s ease-in-out infinite;
+}
+
+@keyframes orbit-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(var(--orbit-swell, 0.82)); opacity: 1; }
+}
+
+@keyframes orbit-core {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-loader {
+    --orbit-swell: 0.96;
+  }
+
+  .orbit-loader i,
+  .orbit-loader::after {
+    animation-duration: 6s;
   }
 }
 

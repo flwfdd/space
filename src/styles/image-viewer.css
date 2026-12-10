@@ -84,6 +84,45 @@
   font-size: 0.875rem;
 }
 
+.image-viewer .pswp__preloader {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-primary) 40%, transparent) 0 19%,
+    color-mix(in srgb, var(--color-primary) 22%, transparent) 19% 34%,
+    color-mix(in srgb, var(--color-primary) 12%, transparent) 34% 50%,
+    transparent 50%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+  animation: orbit-breathe 2.8s ease-in-out infinite;
+}
+
+.image-viewer .pswp__preloader--active {
+  opacity: 1;
+}
+
+.image-viewer .pswp__preloader .pswp__icn {
+  display: none;
+}
+
+.image-viewer .pswp__preloader::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-primary) 40%, transparent);
+  animation: orbit-core 1.8s ease-in-out infinite;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .image-viewer .pswp__button--arrow {
     visibility: visible;

@@ -36,7 +36,7 @@ const visitedContinents = CONTINENTS.map((continent) => ({
     <div class="footprints-stage">
       <div class="footprints-map" data-map></div>
       <div class="footprints-status" data-status role="status">
-        <span class="footprints-loading" aria-hidden="true"></span>
+        <span class="footprints-loading orbit-loader" aria-hidden="true"><i></i><i></i><i></i></span>
         <p data-status-message>{messages.footprints.lighting}</p>
         <button type="button" class="btn" data-retry hidden>{messages.footprints.retry}</button>
       </div>

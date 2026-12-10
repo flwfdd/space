@@ -149,11 +149,10 @@
 
 .footprints-status { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; text-align: center; color: var(--color-text-muted); font-family: var(--font-sans); font-size: 0.8rem; pointer-events: none; }
 .footprints-status .btn { margin-top: 0.75rem; pointer-events: auto; }
-.footprints-loading { display: inline-block; width: 2rem; height: 2rem; border: 1px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; margin-bottom: 0.85rem; animation: footprint-spin 1s linear infinite; }
+.footprints-loading { margin-bottom: 1rem; }
 .footprints-status[data-error] .footprints-loading { display: none; }
 .footprints [hidden] { display: none !important; }
 .footprints-noscript { position: absolute; left: 45%; top: 40%; max-width: 250px; font-size: 0.8rem; }
-@keyframes footprint-spin { to { transform: rotate(360deg); } }
 @keyframes footprint-bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 899px) {
@@ -195,5 +194,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footprints *, .footprints *::before { animation: none !important; transition: none !important; }
+  .footprints *:not(.orbit-loader):not(.orbit-loader *),
+  .footprints *:not(.orbit-loader)::before { animation: none !important; transition: none !important; }
 }

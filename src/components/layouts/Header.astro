@@ -113,9 +113,17 @@ function labelEm(text: string): string {
     gap: 0;
   }
 
+  .nav-link::before {
+    scale: 1;
+    transition: opacity 160ms ease-out;
+  }
+
+  .nav-link[aria-current="page"]::before {
+    opacity: 0.65;
+  }
+
   .nav-item:hover .nav-link,
   .nav-link[aria-current="page"] {
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     color: var(--color-primary);
   }
 
