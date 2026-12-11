@@ -154,8 +154,8 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
   // Measure the rendered UI rails so the resting globe centers inside the clear space between them.
   const viewportPadding = () => {
     if (wideScreen.matches) {
-      return { left: intro.offsetLeft + intro.offsetWidth + 24,
-        right: container.clientWidth - bottomPanel.offsetLeft + 24, top: 64, bottom: 24 };
+      return { left: intro.offsetLeft + intro.offsetWidth + 16,
+        right: container.clientWidth - bottomPanel.offsetLeft + 16, top: 56, bottom: 20 };
     }
     return { left: 0, right: 0,
       top: intro.offsetTop + intro.offsetHeight + 16,
@@ -165,7 +165,7 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
     const pad = viewportPadding();
     const freeWidth = Math.max(220, container.clientWidth - pad.left - pad.right);
     const freeHeight = Math.max(220, container.clientHeight - pad.top - pad.bottom);
-    return Math.log2((Math.min(freeWidth, freeHeight) * 0.88) / 163);
+    return Math.log2((Math.min(freeWidth, freeHeight) * 0.98) / 163);
   };
   const status = find("status");
   const photoCard = find("photo-card");
@@ -279,7 +279,14 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
       duration: reducedMotion.matches ? 0 : 950, easing: ease });
   };
 
-  const adjustViewport = () => map.setPadding(viewportPadding());
+  const updateExploration = () => {
+    const progress = Math.min(1, Math.max(0, (map.getZoom() - homeZoom()) / 0.8));
+    root.style.setProperty("--explore", progress.toFixed(3));
+  };
+  const adjustViewport = () => {
+    map.setPadding(viewportPadding());
+    updateExploration();
+  };
   adjustViewport();
   map.on("resize", adjustViewport);
   wideScreen.addEventListener("change", adjustViewport, { signal });
@@ -339,7 +346,7 @@ export function mountFootprintsGlobe(root: HTMLElement, { data, signal, onError 
   });
   map.on("webglcontextlost", () => onError(getClientUi().footprints.contextLost));
   map.on("webglcontextrestored", () => { status.hidden = true; });
-  map.on("zoom", () => { root.dataset.exploring = String(map.getZoom() > 2.8); });
+  map.on("zoom", updateExploration);
   map.on("move", positionPhotoCard);
   map.on("mousemove", (event) => {
     const overPin = isNearPin(event.point);

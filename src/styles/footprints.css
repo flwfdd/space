@@ -1,8 +1,8 @@
-.layout-immersive > main { display: flex; }
+.layout-immersive > main { display: flex; container-type: inline-size; }
 
 .footprints {
   --footprints-gutter: clamp(1.5rem, 4vw, 4.5rem);
-  --footprints-ocean: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  --footprints-ocean: var(--color-map-ocean);
   --footprints-border: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
   --footprints-pulse-peak: #f26b1d;
   --footprints-pulse-glow: #ff9a57;
@@ -47,9 +47,9 @@
   right: var(--footprints-gutter);
   z-index: 2;
   touch-action: pan-y;
-  transition: opacity 240ms ease-out;
+  opacity: calc(1 - var(--explore, 0) * 0.55);
+  transition: opacity 180ms ease-out;
 }
-.footprints:where([data-exploring="true"]) :where(.footprints-intro, .footprints-bottom) { opacity: 0.45; }
 .footprints-intro:is(:hover, :focus-within),
 .footprints-bottom:is(:hover, :focus-within) { opacity: 1; }
 
@@ -166,6 +166,12 @@
 
 /* Landscape: title rail on the left, flags + chart rail on the right. */
 @media (min-width: 900px) {
+  .footprints {
+    --footprints-gutter: max(clamp(1.5rem, 4vw, 3rem), calc((100cqi - 74rem) / 2));
+    --footprints-spread: max(0px, calc(var(--footprints-gutter) - clamp(1.5rem, 4vw, 4.5rem)));
+  }
+  .footprints-intro { translate: calc(-1 * var(--footprints-spread) * var(--explore, 0)) 0; }
+  .footprints-bottom { translate: calc(var(--footprints-spread) * var(--explore, 0)) 0; }
   .footprints-intro {
     top: max(5.5rem, 12%);
     right: auto;
