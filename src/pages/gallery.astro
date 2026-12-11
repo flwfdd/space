@@ -40,7 +40,20 @@ const photos = galleryPhotos.map((photo) => localizeGalleryPhoto(photo, lang));
                     class="gallery-item-media"
                     style={`--gallery-ratio: ${photo.width ?? 3} / ${photo.height ?? 2}`}
                   >
+                    <span class="gallery-item-loader orbit-loader" aria-hidden="true"><i></i><i></i><i></i></span>
                     <img
+                      class="gallery-item-placeholder"
+                      src={getGalleryImageUrl(photo, "low")}
+                      alt=""
+                      aria-hidden="true"
+                      width={photo.width}
+                      height={photo.height}
+                      loading={index < 2 ? "eager" : "lazy"}
+                      fetchpriority="low"
+                      decoding="async"
+                    />
+                    <img
+                      class="gallery-item-photo"
                       src={getGalleryImageUrl(photo, "mid")}
                       alt={photo.title ?? "Gallery photo"}
                       width={photo.width}

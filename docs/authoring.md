@@ -46,8 +46,9 @@ Gallery 页面位于 `/gallery`，照片条目维护在 `src/data/gallery.ts`。
 
 正式数据中，`filename` 填 ZenGallery 返回的文件名，例如 `abc123.jpg`。Space 会按标准公开接口生成：
 
-- `https://gallery.0u0.fun/files/<filename>?level=mid`：照片墙与查看器占位图。
-- `https://gallery.0u0.fun/files/<filename>?level=high`：全屏高清图。
+- `https://gallery.0u0.fun/files/<filename>?level=low`：720px 低清图（约 13 KB），首页封面拍立得与照片墙加载初期的模糊占位图。
+- `https://gallery.0u0.fun/files/<filename>?level=mid`：1080px 中清图（约 30 KB），照片墙最终显示的缩略图，查看器打开时的占位图。
+- `https://gallery.0u0.fun/files/<filename>?level=high`：2160px 高清图，放大查看器加载的全屏图。
 - `https://gallery.0u0.fun/share/<filename>`：图片来源页。
 
 也可以直接填完整 HTTP(S) URL 或站内 `/...` 路径。这类地址不经过 ZenGallery；远程地址可使用 `{width}`、`{height}`、`{quality}` 占位符生成分级图片。

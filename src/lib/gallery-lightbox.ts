@@ -25,17 +25,18 @@ function createSlides(
   triggers: readonly HTMLElement[],
 ): SlideData[] {
   return photos.map((photo, index) => {
-    const image = triggers[index]?.querySelector("img");
+    const image = triggers[index]?.querySelector<HTMLImageElement>(".gallery-item-photo")
+      ?? triggers[index]?.querySelector("img");
     const naturalWidth = image instanceof HTMLImageElement ? image.naturalWidth : 0;
     const naturalHeight = image instanceof HTMLImageElement ? image.naturalHeight : 0;
     const width = photo.width ?? (naturalWidth || 1600);
     const height = photo.height ?? (naturalHeight || Math.round(width * 2 / 3));
+    const thumbnailReady = image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0 && image.currentSrc;
 
     return {
       element: triggers[index] ?? image,
       src: getGalleryImageUrl(photo, "high"),
-      msrc: image instanceof HTMLImageElement && image.currentSrc
-        ? image.currentSrc : getGalleryImageUrl(photo, "mid"),
+      msrc: thumbnailReady ? image.currentSrc : getGalleryImageUrl(photo, "low"),
       width,
       height,
       alt: photo.title ?? "Gallery photo",
