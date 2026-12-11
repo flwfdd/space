@@ -1,13 +1,20 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { getSiteMenus } from "@/data/navigation";
+import { galleryPhotos, localizeGalleryPhoto } from "@/data/gallery";
 import { getLocale } from "@/i18n";
 import { getUi } from "@/i18n/ui";
-import { Icon } from "astro-icon/components";
+import { getGalleryImageUrl } from "@/lib/gallery";
+import { SATURN_BANDS, saturnCapPath } from "@/lib/saturn-bands";
+import "@/styles/home.css";
 
 const lang = getLocale(Astro.currentLocale);
 const messages = getUi(lang);
-const siteMenus = getSiteMenus(lang);
+const menuByKey = Object.fromEntries(getSiteMenus(lang).map((menu) => [menu.key, menu]));
+const latestPhotos = galleryPhotos.slice(0, 2).map((photo) => localizeGalleryPhoto(photo, lang));
+const [frontPhoto, backPhoto] = latestPhotos;
+
+const keyRows = [8, 8, 7];
 ---
 
 <Layout title={messages.home.title} description={messages.home.description}>
@@ -16,33 +23,13 @@ const siteMenus = getSiteMenus(lang);
     class="size-[calc(min(75vw,75vh))] sm:size-[calc(min(45vw,45vh))] mx-auto bg-cyan-500/75 rounded-3xl relative"
   >
     <!-- 占位层，保持整体高度 -->
-    <div class="w-full h-[calc(min(75vw,75vh))] sm:h-[calc(min(45vw,45vh))]">
-    </div>
+    <div class="w-full h-[calc(min(75vw,75vh))] sm:h-[calc(min(45vw,45vh))]"></div>
 
     <!-- 同心圆，全部绝对定位并居中 -->
-    <div
-      id="c1"
-      class="size-[90%] rounded-full bg-white dark:bg-cyan-300/20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-    >
-    </div>
-
-    <div
-      id="c2"
-      class="size-[70%] rounded-full bg-cyan-300/20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-    >
-    </div>
-
-    <div
-      id="c3"
-      class="size-[50%] rounded-full bg-cyan-300/30 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-    >
-    </div>
-
-    <div
-      id="c4"
-      class="size-[30%] rounded-full bg-cyan-300/50 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-    >
-    </div>
+    <div id="c1" class="size-[90%] rounded-full bg-white dark:bg-cyan-300/20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+    <div id="c2" class="size-[70%] rounded-full bg-cyan-300/20 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+    <div id="c3" class="size-[50%] rounded-full bg-cyan-300/30 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+    <div id="c4" class="size-[30%] rounded-full bg-cyan-300/50 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
 
     <!-- 标题文字 -->
     <div
@@ -58,46 +45,198 @@ const siteMenus = getSiteMenus(lang);
     </div>
   </div>
 
-  <nav class="mt-10 mb-16 flex flex-wrap items-center justify-center gap-2 sm:gap-3" aria-label={messages.nav.site}>
-    {
-      siteMenus.map((menu) => (
-        <a
-          href={menu.href}
-          data-astro-prefetch={menu.key === "footprints" ? "false" : undefined}
-          class="btn btn-ghost"
-        >
-          <Icon name={menu.icon} class="size-4" aria-hidden="true" />
-          <span>{menu.name}</span>
-        </a>
-      ))
-    }
+  <nav class="home-grid" aria-label={messages.nav.site}>
+    <!-- 笔记 -->
+    <a href={menuByKey.notes.href} class="home-card hover-pop">
+      <span class="home-scene">
+        <span class="scene-art notes-stack" aria-hidden="true">
+          <span class="note-sheet sheet-back"><i></i><i></i><i></i><i></i></span>
+          <span class="note-sheet sheet-mid">
+            <svg viewBox="0 0 80 60" fill="none">
+              <path d="M22 20 40 34 58 18M40 34v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="22" cy="20" r="4.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="58" cy="18" r="4.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="40" cy="47" r="4.5" fill="currentColor" fill-opacity="0.5" />
+            </svg>
+          </span>
+          <span class="note-sheet sheet-top">
+            <span class="sheet-symbol">∑</span>
+            <i class="w-3/4"></i>
+            <i class="w-1/2"></i>
+          </span>
+        </span>
+      </span>
+      <span class="home-card-label">{menuByKey.notes.name}</span>
+    </a>
+
+    <!-- 画廊：叠放的拍立得相片纸 -->
+    <a href={menuByKey.gallery.href} class="home-card hover-pop">
+      <span class="home-scene">
+        <span class="scene-art gallery-stack" aria-hidden="true">
+          {backPhoto && (
+            <span class="photo-print print-back">
+              <img
+                src={getGalleryImageUrl(backPhoto, "low")}
+                alt=""
+                width={backPhoto.width}
+                height={backPhoto.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+          )}
+          {frontPhoto && (
+            <span class="photo-print print-front">
+              <img
+                src={getGalleryImageUrl(frontPhoto, "low")}
+                alt=""
+                width={frontPhoto.width}
+                height={frontPhoto.height}
+                loading="eager"
+                decoding="async"
+              />
+            </span>
+          )}
+        </span>
+      </span>
+      <span class="home-card-label">{menuByKey.gallery.name}</span>
+    </a>
+
+    <!-- 博客：与笔记纸张一致的浅色正面打字机 -->
+    <a href={menuByKey.blog.href} class="home-card hover-pop" data-typewriter>
+      <span class="home-scene">
+        <svg class="scene-art typewriter-model" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+          <defs>
+            <clipPath id="tw-paper-clip"><rect x="82" y="25" width="56" height="48" /></clipPath>
+            <filter id="tw-soft-shadow" x="-15%" y="-15%" width="130%" height="145%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".07" />
+            </filter>
+            <filter id="tw-key-shadow" x="-30%" y="-25%" width="160%" height="180%">
+              <feDropShadow dx="0" dy="1" stdDeviation=".6" flood-opacity=".10" />
+            </filter>
+          </defs>
+          <g class="tw-carriage">
+            <rect x="75" y="16" width="70" height="72" rx="2" class="tw-paper" filter="url(#tw-soft-shadow)" />
+            <g clip-path="url(#tw-paper-clip)">
+              <g class="tw-paper-lines">
+                {Array.from({ length: 12 }, (_, i) => <path d={`M85 ${31 + i * 8}h${[38, 46, 32][i % 3]}`} />)}
+              </g>
+            </g>
+            <rect x="51" y="80" width="118" height="8" rx="2" class="tw-platen" />
+            <rect x="45" y="78" width="5" height="12" rx="1.4" class="tw-metal" />
+            <rect x="170" y="78" width="5" height="12" rx="1.4" class="tw-metal" />
+            <g class="tw-lever">
+              <path d="M48 81 37 77V73H26" stroke="var(--tw-metal)" stroke-width="1.8" stroke-linejoin="round" />
+              <rect x="22" y="71" width="11" height="3.5" rx="1" class="tw-metal tw-lever-grip" />
+            </g>
+          </g>
+          <g filter="url(#tw-soft-shadow)">
+            <path d="M48 91Q49 87 54 87H166Q171 87 172 91L186 144Q188 150 182 150H38Q32 150 34 144Z" class="tw-body-front" />
+            <path d="M48 90Q49 86 54 86H166Q171 86 172 90L185 139Q187 145 181 145H39Q33 145 35 139Z" class="tw-body-top" />
+          </g>
+          <path d="M53 92H167" class="tw-lid-seam" />
+          <rect x="106" y="88" width="8" height="1.6" rx="0.8" class="tw-badge" />
+          <rect x="99" y="94" width="22" height="3" rx="1" class="tw-slot" />
+          <g class="tw-hammer"><path d="M110 97V91" stroke="var(--tw-metal)" stroke-width="1.5" /></g>
+          <path d="M52 104Q53 101 57 101H163Q167 101 168 104L178 137H42Z" class="tw-keywell" />
+          {keyRows.map((count, row) => Array.from({ length: count }, (_, col) => (
+            <g transform={`translate(${62 + col * 13.7 + (row === 2 ? 6.85 : 0)} ${109 + row * 10.5})`}>
+              <g class="tw-key" filter="url(#tw-key-shadow)">
+                <rect x="-4.7" y="-1.5" width="9.4" height="7" rx="1.7" class="tw-key-side" />
+                <rect x="-4.7" y="-3" width="9.4" height="7" rx="1.7" class="tw-key-top" />
+              </g>
+            </g>
+          )))}
+          <g transform="translate(110 139)"><g class="tw-key tw-space-key" filter="url(#tw-key-shadow)">
+            <rect x="-24" y="-.5" width="48" height="4.5" rx="1.5" class="tw-key-side" />
+            <rect x="-24" y="-2" width="48" height="4.5" rx="1.5" class="tw-key-top" />
+          </g></g>
+        </svg>
+      </span>
+      <span class="home-card-label">{menuByKey.blog.name}</span>
+    </a>
+
+    <!-- 项目：三段连续折转的彭罗斯三角 -->
+    <a href={menuByKey.projects.href} class="home-card hover-pop">
+      <span class="home-scene">
+        <svg class="scene-art penrose-scene" viewBox="0 0 160 176" fill="none" aria-hidden="true">
+          <g class="penrose-solid">
+            <path d="M71 20 116 97.942 62 97.942 53 113.531H143L89 20Z" class="penrose-light" />
+            <path d="M71 20 17 113.531 26 129.119 71 51.177 98 97.942H116Z" class="penrose-mid" />
+            <path d="M71 51.177 80 66.765 53 113.531H143L134 129.119H26Z" class="penrose-warm" />
+          </g>
+        </svg>
+      </span>
+      <span class="home-card-label">{menuByKey.projects.name}</span>
+    </a>
+
+    <!-- 足迹 -->
+    <a href={menuByKey.footprints.href} class="home-card hover-pop" data-astro-prefetch="false">
+      <span class="home-scene">
+        <canvas class="scene-art globe-canvas" data-home-globe aria-hidden="true"></canvas>
+      </span>
+      <span class="home-card-label">{menuByKey.footprints.name}</span>
+    </a>
+
+    <!-- 关于：原始土星 SVG -->
+    <a href={menuByKey.about.href} class="home-card hover-pop" data-saturn>
+      <span class="home-scene">
+        <svg class="scene-art saturn-svg" viewBox="64 64 512 512" fill="none" aria-hidden="true">
+          <defs>
+            <clipPath id="home-globe-outline">
+              <circle cx="320" cy="320" r="65.5" />
+            </clipPath>
+            <clipPath id="home-ring-outline">
+              <path clip-rule="evenodd" d="M217 324.5 a103 46.5 0 1 1 206 0 a103 46.5 0 1 1 -206 0 Z M236 318 a84 30 0 1 1 168 0 a84 30 0 1 1 -168 0 Z" />
+            </clipPath>
+            <clipPath id="home-front-ring">
+              <rect x="210" y="320" width="220" height="60" />
+            </clipPath>
+            <g id="home-saturn-ring" clip-path="url(#home-ring-outline)">
+              <rect x="215" y="276" width="210" height="97" fill="#fe7125" />
+              <ellipse cx="320" cy="309.5" rx="102" ry="38.5" fill="#fa9048" />
+              <path d="M236 318 A84 34.5 0 0 1 404 318 Z" fill="#a44013" />
+              <path fill="#dc3203" d="M217.3175 328.1483 C217.6836 330.2483 222.25 335.9605 225.75 339.4657 A102.6 44.2 0 0 0 414.25 339.4657 C417.75 335.9605 422.3164 330.2483 422.6825 328.1483 A103 46.5 0 0 1 217.3175 328.1483 Z" />
+            </g>
+          </defs>
+          <g class="saturn-rings">
+            <circle cx="320" cy="320" r="256" fill="#0f7c99" />
+            <circle cx="320" cy="320" r="224" fill="#2695b3" />
+            <circle cx="320" cy="320" r="192" fill="#3dabce" />
+            <circle cx="320" cy="320" r="160" fill="#42bfdf" />
+            <circle cx="320" cy="320" r="128" fill="#79e5fe" />
+          </g>
+          <g class="saturn-body">
+            <use href="#home-saturn-ring" />
+            <g clip-path="url(#home-globe-outline)">
+              <circle cx="320" cy="320" r="65.5" fill="#ff7902" />
+              {SATURN_BANDS.map((band) => (
+                <path data-saturn-band d={saturnCapPath(band.latitude)} fill={band.color} />
+              ))}
+            </g>
+            <use href="#home-saturn-ring" clip-path="url(#home-front-ring)" />
+          </g>
+        </svg>
+      </span>
+      <span class="home-card-label">{menuByKey.about.name}</span>
+    </a>
   </nav>
 
-  <!-- 动画变为线性 -->
-  <style>
-    #c1 {
-      animation: c1 11s infinite;
-    }
-    #c2 {
-      animation: c1 7s infinite;
-    }
-    #c3 {
-      animation: c1 5s infinite;
-    }
-    #c4 {
-      animation: c1 3s infinite;
-    }
-
-    @keyframes c1 {
-      0% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(0.84);
-      }
-      100% {
-        transform: scale(1);
-      }
-    }
-  </style>
+  <script>
+    import { initHomeScenes } from "@/lib/home-scenes";
+    initHomeScenes();
+  </script>
 </Layout>
+
+<style>
+  #c1 { animation: c1 11s infinite; }
+  #c2 { animation: c1 7s infinite; }
+  #c3 { animation: c1 5s infinite; }
+  #c4 { animation: c1 3s infinite; }
+
+  @keyframes c1 {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.84); }
+    100% { transform: scale(1); }
+  }
+</style>

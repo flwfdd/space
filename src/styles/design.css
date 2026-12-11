@@ -24,6 +24,7 @@
   --color-text: #164e63;
   --color-text-muted: #6b7280;
   --color-border: #e5e7eb;
+  --color-map-ocean: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
   --color-list-hover: color-mix(in srgb, var(--color-cyan-300) 20%, transparent);
   --color-success: #059669;
   --color-success-bg: #e6f4ed;
@@ -45,6 +46,7 @@
   --color-text: #ecfeff;
   --color-text-muted: #a5f3fc;
   --color-border: #155e75;
+  --color-map-ocean: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
   --color-list-hover: color-mix(in srgb, var(--color-cyan-500) 18%, transparent);
   --color-success: #6ee7b7;
   --color-success-bg: #0b2f27;

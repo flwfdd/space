@@ -1,0 +1,4 @@
+World coastline data in src/lib/globe-land.ts is simplified from Natural Earth 1:50m Admin 0 Countries (public/maps/countries-50m.json).
+Source: https://www.naturalearthdata.com/
+
+Natural Earth data is in the public domain. You may use, modify, and distribute it without permission or fee. Attribution to Natural Earth is appreciated.

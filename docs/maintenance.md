@@ -1,5 +1,7 @@
 # 依赖与维护
 
+> 首页小地球使用原生 Canvas 2D 逆向正交投影渲染（经纬网 + 大陆剪影 + 橙色足迹点），大陆数据由仓库内的 `public/maps/countries-50m.json`（Natural Earth，公有领域，见 `public/globe-land.LICENSE`）经 mapshaper 合并简化后内联在 `src/lib/globe-land.ts`（约 8 KB）。运行时不依赖第三方地图库、不下载国家轮廓，也不绘制球面光照。海洋、经纬线、陆地与足迹点的局部变量均在 `src/styles/home.css` 的 `.globe-canvas` 中定义，明暗主题分别控制。
+
 ## 日常命令
 
 ```sh
